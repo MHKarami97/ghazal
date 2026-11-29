@@ -65,7 +65,7 @@
             </div>
           </div>
 
-          <!-- نوار پخش صوت و دکلمه گنجور -->
+          <!-- نوار پخش صوت و دکلمه -->
           <PoemAudioPlayer v-if="appStore.showAudioPlayer && recitations.length > 0" :recitations="recitations" />
 
           <!-- نوار ابزار تنظیمات مطالعه -->
@@ -717,7 +717,7 @@ async function loadPoem() {
     similarPoems.value = [];
   }
 
-  // بارگذاری فایل‌های صوتی، دکلمه‌ها، ترانه‌ها، نقل‌قول‌ها و خلاصه شعر از گنجور
+  // بارگذاری فایل‌های صوتی، دکلمه‌ها، ترانه‌ها، نقل‌قول‌ها و خلاصه شعر از
   if (readingStore.currentPoem) {
     var activePoemId = readingStore.currentPoem.Id;
     recitationService.getRecitations(activePoemId).then(function (list) {

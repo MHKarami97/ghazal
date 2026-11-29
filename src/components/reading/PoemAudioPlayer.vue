@@ -150,7 +150,7 @@
       v-if="currentTabList.length === 0"
       class="py-3 px-4 rounded-xl bg-paper-light/60 dark:bg-paper-dark/60 border border-dashed border-ink-200 dark:border-paper-border text-center text-xs text-ink-500"
     >
-      {{ activeAudioTab === 'commentary' ? 'برای این شعر هنوز شرح صوتی در گنجور ثبت نشده است.' : 'برای این شعر هنوز خوانش عادی ثبت نشده است.' }}
+      {{ activeAudioTab === 'commentary' ? 'برای این شعر هنوز شرح صوتی ثبت نشده است.' : 'برای این شعر هنوز خوانش عادی ثبت نشده است.' }}
     </div>
 
     <!-- پلیر و کنترل‌ها -->
@@ -254,7 +254,7 @@
             </template>
             <template v-else>
               <Info class="w-3.5 h-3.5 text-ink-400 shrink-0" />
-              <span class="text-ink-500 truncate">فاقد داده همگامی متنی در گنجور</span>
+              <span class="text-ink-500 truncate">فاقد داده همگامی متنی</span>
             </template>
           </div>
         </div>

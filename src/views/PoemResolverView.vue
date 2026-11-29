@@ -83,7 +83,7 @@ onMounted(async function () {
     }
   } catch (e) {}
 
-  // ۳. دریافت آنلاین مشخصات و نشانی شعر از API گنجور
+  // ۳. دریافت آنلاین مشخصات و نشانی شعر از API
   try {
     var controller = new AbortController();
     var timeoutId = setTimeout(function () {

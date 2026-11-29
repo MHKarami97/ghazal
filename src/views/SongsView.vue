@@ -60,7 +60,7 @@
         </div>
 
         <p class="text-[11px] text-ink-500 leading-relaxed">
-          پایگاه گنجور فهرست ترانه‌ها را در API عمومی برای هر شعر به‌طور جداگانه ارائه می‌دهد؛ بنابراین برای یافتن تمام شعرهای آهنگ‌دارِ یک شاعر (یا یکی از دفترهای او مانند «غزلیات»)، شاعر را انتخاب و دکمه اسکن را بزنید تا نتایج برای همیشه در دستگاه شما ذخیره شوند.
+          پایگاه فهرست ترانه‌ها را در API عمومی برای هر شعر به‌طور جداگانه ارائه می‌دهد؛ بنابراین برای یافتن تمام شعرهای آهنگ‌دارِ یک شاعر (یا یکی از دفترهای او مانند «غزلیات»)، شاعر را انتخاب و دکمه اسکن را بزنید تا نتایج برای همیشه در دستگاه شما ذخیره شوند.
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -114,7 +114,7 @@
               class="w-full py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-2xs"
             >
               <Sparkles class="w-3.5 h-3.5" />
-              <span>اسکن ترانه‌های شاعر از گنجور</span>
+              <span>اسکن ترانه‌های شاعر</span>
             </button>
             <button
               v-else
@@ -1000,7 +1000,7 @@ async function runScanWithRefs(
   if (summary.cancelled) {
     scanStatusMessage.value = 'بخشی از اشعار پیش از توقف بررسی و در حافظه ذخیره شدند.';
   } else if (summary.foundPoemsCount === 0) {
-    scanStatusMessage.value = 'در این محدوده قطعه موسیقی ثبت‌شده‌ای در گنجور یافت نشد.';
+    scanStatusMessage.value = 'در این محدوده قطعه موسیقی ثبت‌شده‌ای یافت نشد.';
   } else {
     scanStatusMessage.value = 'نتایج جدید به فهرست ترانه‌ها اضافه شد و به‌صورت آفلاین نیز در دسترس است.';
   }
@@ -1086,7 +1086,7 @@ async function startLocalDownloadedScan() {
   try {
     var refs = await getLocalPoemScanRefs(dataStore.poets);
     if (refs.length === 0) {
-      scanStatusMessage.value = 'هنوز هیچ دیوان یا شعری به‌صورت آفلاین دانلود نشده است؛ از بخش «اسکن ترانه‌های شاعر از گنجور» استفاده کنید.';
+      scanStatusMessage.value = 'هنوز هیچ دیوان یا شعری به‌صورت آفلاین دانلود نشده است؛ از بخش «اسکن ترانه‌های شاعر» استفاده کنید.';
       scanProgress.value = null;
       return;
     }

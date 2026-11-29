@@ -93,7 +93,7 @@
     <!-- تب ۲: اوزان عروضی -->
     <div v-else-if="activeTab === 'metres'" class="space-y-4">
       <div class="p-4 rounded-2xl bg-paper-warm/70 dark:bg-paper-surface/60 border border-ink-200 dark:border-paper-border text-xs text-ink-600 dark:text-ink-300">
-        وزن شعر، آهنگ و موسیقی کلام موزون پارسی است. در زیر مجموعه‌ای از ۲۱۲ وزن عروضی شعر فارسی ثبت‌شده در گنجور را مشاهده می‌کنید:
+        وزن شعر، آهنگ و موسیقی کلام موزون پارسی است. در زیر مجموعه‌ای از ۲۱۲ وزن عروضی شعر فارسی ثبت‌شده را مشاهده می‌کنید:
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

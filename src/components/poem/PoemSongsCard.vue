@@ -25,7 +25,7 @@
               آهنگ‌ها و تصنیف‌هایی که خوانندگان از این سروده اجرا کرده‌اند
             </template>
             <template v-else>
-              آهنگ شناخته‌شده‌ای برای این سروده در گنجور ثبت نشده است
+              آهنگ شناخته‌شده‌ای برای این سروده ثبت نشده است
             </template>
           </p>
         </div>
@@ -66,7 +66,7 @@
         class="p-4 rounded-2xl bg-paper-light dark:bg-paper-surface border border-ink-200/70 dark:border-paper-border flex items-center gap-3 text-xs text-ink-500"
       >
         <Loader2 class="w-4 h-4 animate-spin text-rose-600 shrink-0" />
-        <span>در حال بررسی و دریافت فهرست ترانه‌ها از پایگاه گنجور...</span>
+        <span>در حال بررسی و دریافت فهرست ترانه‌ها...</span>
       </div>
 
       <div
@@ -74,7 +74,7 @@
         class="p-4 rounded-2xl bg-paper-warm/50 dark:bg-paper-surface border border-ink-200/70 dark:border-paper-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
       >
         <p class="text-ink-500 leading-relaxed">
-          برای این سروده فعلاً آهنگی در فهرست ترانه‌های گنجور ثبت نشده است. می‌توانید همه ترانه‌های گردآوری‌شده یا ترانه‌های سایر اشعار
+          برای این سروده فعلاً آهنگی در فهرست ترانه‌ها ثبت نشده است. می‌توانید همه ترانه‌های گردآوری‌شده یا ترانه‌های سایر اشعار
           <span v-if="poetName" class="font-bold text-ink-700 dark:text-ink-200">{{ poetName }}</span>
           را در بخش ترانه‌ها جست‌وجو کنید.
         </p>
