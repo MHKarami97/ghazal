@@ -101,7 +101,7 @@
             {{ toPersianDigits(memorizeStore.dueCards.length) }} بیت آماده برای مرور امروز
           </h4>
           <p class="text-xs text-ink-500 mt-0.5 line-clamp-1 sm:line-clamp-none">
-            با مرور به موقع بر اساس الگوریتم تکرار فاصله‌دار SM-2، اشعار را در ذهن تثبیت کنید.
+            با مرور به موقع بر اساس الگوریتم تکرار فاصله‌دار، اشعار را در ذهن تثبیت کنید.
           </p>
         </div>
       </div>
@@ -191,7 +191,7 @@
           <div class="text-xs font-bold text-ink-900 dark:text-ink-100 group-hover:text-rose-600 transition-colors">
             حفظ شعر و لایتنر
           </div>
-          <div class="text-[10px] text-ink-400">تکرار فاصله‌دار SM-2</div>
+          <div class="text-[10px] text-ink-400">تکرار فاصله‌دار</div>
         </router-link>
 
         <!-- ۶. موسیقی و وزن‌ها -->

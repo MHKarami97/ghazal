@@ -19,7 +19,7 @@
             </span>
           </div>
           <p class="text-xs text-ink-500 mt-1 truncate">
-            هر روز یک بیت، یک سوال و ثبت زنجیره استمرار (Streak)
+            هر روز یک بیت، یک سوال و ثبت زنجیره استمرار
           </p>
         </div>
       </div>
@@ -35,7 +35,7 @@
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
         <div>
           <h2 class="text-2xl font-black text-ink-900 dark:text-ink-50">
-            حفظ شعر و جعبه لایتنر (SM-2)
+            حفظ شعر و جعبه لایتنر
           </h2>
           <p class="text-xs text-ink-500 mt-1">
             سیستم هوشمند تکرار فاصله‌دار برای به خاطرسپاری ابیات فاخر ادبیات پارسی

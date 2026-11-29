@@ -87,14 +87,14 @@
             class="px-3.5 py-1.5 rounded-xl font-bold transition-all border"
             :class="mentionTab === 'participant' ? 'bg-brand-600 text-white border-brand-600' : 'bg-paper-light dark:bg-paper-surface border-ink-200 dark:border-paper-border text-ink-600'"
           >
-            حضور مستقیم (Participant)
+            حضور مستقیم
           </button>
           <button
             @click="mentionTab = 'allusion'"
             class="px-3.5 py-1.5 rounded-xl font-bold transition-all border"
             :class="mentionTab === 'allusion' ? 'bg-brand-600 text-white border-brand-600' : 'bg-paper-light dark:bg-paper-surface border-ink-200 dark:border-paper-border text-ink-600'"
           >
-            تلمیح و اشاره ادبی (Allusion)
+            تلمیح و اشاره ادبی
           </button>
         </div>
 

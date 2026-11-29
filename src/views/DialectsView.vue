@@ -15,7 +15,7 @@
       <!-- برچسب راست‌به‌چپ و فونت وزیرمتن -->
       <div class="flex items-center gap-2 text-xs text-ink-500 bg-paper-warm dark:bg-paper-dark px-3 py-1.5 rounded-xl border border-ink-200/60 dark:border-paper-border self-start">
         <Languages class="w-4 h-4 text-brand-600" />
-        <span>پشتیبانی کامل RTL و نویسه‌های خاص محلی (Vazirmatn)</span>
+        <span>پشتیبانی کامل و نویسه‌های خاص محلی</span>
       </div>
     </div>
 
@@ -158,7 +158,7 @@ var dialectsList = ref<DialectItem[]>([
     sampleTranslation: 'دل من، تو می‌دانی به کجا رفته است؟ بهار رفت و دل من دوباره پژمرد.',
     notablePoets: ['نیما یوشیج (مجموعه روجا)', 'امیر پازواری', 'نصاب طبری'],
     searchKeyword: 'روجا',
-    scriptType: 'خط فارسی-عربی (RTL)'
+    scriptType: 'خط فارسی-عربی'
   },
   {
     key: 'azeri',
@@ -172,7 +172,7 @@ var dialectsList = ref<DialectItem[]>([
     sampleTranslation: 'حیدربابا، آنگاه که آذرخش‌ها برق می‌زنند و سیلاب‌ها غران جاری می‌شوند...',
     notablePoets: ['محمدحسین شهریار', 'فضولی', 'عمادالدین نسیمی', 'شاه اسماعیل خطایی'],
     searchKeyword: 'حیدربابا',
-    scriptType: 'خط فارسی-عربی (RTL)'
+    scriptType: 'خط فارسی-عربی'
   },
   {
     key: 'kurdish',
@@ -186,7 +186,7 @@ var dialectsList = ref<DialectItem[]>([
     sampleTranslation: 'اگر از رنج جدایی تو اندوهگینم خورده مگیر، چرا که وصال تو درمان دردهای دیرین من است.',
     notablePoets: ['مستوره اردلان', 'ملای جزیری', 'احمد خانی', 'نالی'],
     searchKeyword: 'کردی',
-    scriptType: 'خط کردی (RTL)'
+    scriptType: 'خط کردی'
   },
   {
     key: 'fahlavi',
@@ -200,7 +200,7 @@ var dialectsList = ref<DialectItem[]>([
     sampleTranslation: 'دوبیتی‌های لری و رازی کهن',
     notablePoets: ['باباطاهر عریان', 'بندار رازی', 'عین‌القضات همدانی'],
     searchKeyword: 'باباطاهر',
-    scriptType: 'خط فارسی (RTL)'
+    scriptType: 'خط فارسی'
   },
   {
     key: 'arabic',
@@ -214,7 +214,7 @@ var dialectsList = ref<DialectItem[]>([
     sampleTranslation: 'اشک را در مژگانم نگه داشتم تا آرام گیرد، اما چون طوفان طغیان کرد و بلایم افزون شد.',
     notablePoets: ['سعدی (قصاید و ملمعات عربی)', 'حافظ', 'منوچهری دامغانی'],
     searchKeyword: 'ملمع',
-    scriptType: 'خط عربی (RTL)'
+    scriptType: 'خط عربی'
   },
   {
     key: 'gilaki',
@@ -228,7 +228,7 @@ var dialectsList = ref<DialectItem[]>([
     sampleTranslation: 'درختان شکوفه زدند و دشت سرسبز شد، امسال دوباره بهار به گیلان آمد.',
     notablePoets: ['شیون فومنی', 'ترانه‌های محلی گیلان'],
     searchKeyword: 'گیلکی',
-    scriptType: 'خط فارسی-عربی (RTL)'
+    scriptType: 'خط فارسی-عربی'
   }
 ]);
 

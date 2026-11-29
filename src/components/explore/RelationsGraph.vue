@@ -100,7 +100,7 @@
           <!-- ابیات شاهد (Evidence) -->
           <div v-if="rel.Evidence && rel.Evidence.length" class="mt-3 pt-3 border-t border-ink-200/60 dark:border-paper-border space-y-1.5">
             <div class="text-[11px] font-bold text-ink-500 dark:text-ink-400">
-              شاهد در متن (Evidence):
+              شاهد در متن:
             </div>
             <div
               v-for="(ev, eIdx) in rel.Evidence.slice(0, 3)"
