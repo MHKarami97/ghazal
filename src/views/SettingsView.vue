@@ -460,6 +460,9 @@
 
     <!-- تب ۳: داده‌ها و پشتیبان -->
     <div v-show="activeTab === 'data'" class="space-y-5">
+      <!-- دانلود گروهی شاعران -->
+      <PoetBatchDownloadManager />
+
       <!-- بسته‌های آفلاین نصب‌شده -->
       <div class="p-5 sm:p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
@@ -470,20 +473,33 @@
             </h3>
           </div>
 
-          <DownloadButton
-            v-if="!dataStore.isBasePackageInstalled()"
-            variant="link"
-            package-id="base:meta"
-            idle-label="دانلود بسته پایه (آرایه‌ها و اشخاص)"
-            @start="downloadBasePackage"
-          />
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              v-if="outdatedPackagesCount > 0"
+              type="button"
+              :disabled="isUpdatingAll"
+              @click="updateAllOutdated"
+              class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1.5"
+            >
+              <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isUpdatingAll }" />
+              <span>به‌روزرسانی همه ({{ toPersianDigits(outdatedPackagesCount) }})</span>
+            </button>
+
+            <DownloadButton
+              v-if="!dataStore.isBasePackageInstalled()"
+              variant="link"
+              package-id="base:meta"
+              idle-label="دانلود بسته پایه (آرایه‌ها و اشخاص)"
+              @start="downloadBasePackage"
+            />
+          </div>
         </div>
 
         <div v-if="displayPackages.length > 0" class="space-y-3">
           <div
             v-for="pkg in displayPackages"
             :key="pkg.id"
-            class="p-4 rounded-2xl bg-paper-warm/70 dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border flex items-center justify-between gap-3"
+            class="p-4 rounded-2xl bg-paper-warm/70 dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
@@ -533,7 +549,7 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
               <button
                 v-if="isActive(pkg.id)"
                 @click="dataStore.isDownloadPanelOpen = true"
@@ -547,6 +563,17 @@
                 class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold transition-colors"
               >
                 ادامه دانلود
+              </button>
+              <button
+                v-else-if="pkg.status === 'update_available'"
+                type="button"
+                :disabled="updatingPkgId === pkg.id || isUpdatingAll"
+                @click="updateSinglePackage(pkg)"
+                class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1"
+                title="دریافت نسخه جدید این بسته"
+              >
+                <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': updatingPkgId === pkg.id }" />
+                <span>به‌روزرسانی</span>
               </button>
 
               <button
@@ -649,9 +676,19 @@
 
         <div
           v-else-if="dataStore.versionStatus?.hasUpdates"
-          class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex items-center justify-between"
+          class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex flex-wrap items-center justify-between gap-2"
         >
           <span>برای {{ toPersianDigits(dataStore.versionStatus.outdatedPackagesCount) }} بسته نصب‌شده، نسخه جدیدتری موجود است.</span>
+          <button
+            v-if="outdatedPackagesCount > 0"
+            type="button"
+            :disabled="isUpdatingAll"
+            @click="updateAllOutdated"
+            class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1"
+          >
+            <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isUpdatingAll }" />
+            <span>به‌روزرسانی همه</span>
+          </button>
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs">
@@ -743,6 +780,7 @@
 import type { DataPackage } from '../types/user';
 import InlineSpinner from '../components/common/InlineSpinner.vue';
 import DownloadButton from '../components/common/DownloadButton.vue';
+import PoetBatchDownloadManager from '../components/common/PoetBatchDownloadManager.vue';
 import { ref, computed, onMounted } from 'vue';
 import { useAppStore, COLLAPSIBLE_SECTIONS_META } from '../stores/appStore';
 import { useDataStore } from '../stores/dataStore';
@@ -775,7 +813,8 @@ import {
   Zap,
   Palette,
   SlidersHorizontal,
-  Brain
+  Brain,
+  RefreshCw
 } from 'lucide-vue-next';
 
 type SettingsTabId = 'appearance' | 'reading' | 'data' | 'about';
@@ -815,6 +854,14 @@ var displayPackages = computed(function () {
 
 var isPersisted = ref<boolean>(false);
 var importResult = ref<ImportResult | null>(null);
+var updatingPkgId = ref<string | null>(null);
+var isUpdatingAll = ref<boolean>(false);
+
+var outdatedPackagesCount = computed(function () {
+  return displayPackages.value.filter(function (pkg) {
+    return pkg.status === 'update_available';
+  }).length;
+});
 
 onMounted(async function () {
   preloadAllPoemFonts();
@@ -875,6 +922,32 @@ async function removePackage(pkgId: string) {
 
 async function downloadBasePackage() {
   await dataStore.downloadBasePackage();
+}
+
+async function updateSinglePackage(pkg: DataPackage) {
+  if (updatingPkgId.value || isUpdatingAll.value) return;
+  updatingPkgId.value = pkg.id;
+  try {
+    await dataStore.updatePackage(pkg);
+    dialogStore.notify(`بسته «${pkg.title}» با موفقیت به‌روزرسانی شد.`, 'success');
+  } catch (err: any) {
+    dialogStore.notify(`خطا در به‌روزرسانی بسته: ${err?.message || 'خطای نامشخص'}`, 'error');
+  } finally {
+    updatingPkgId.value = null;
+  }
+}
+
+async function updateAllOutdated() {
+  if (isUpdatingAll.value) return;
+  isUpdatingAll.value = true;
+  try {
+    await dataStore.updateAllOutdatedPackages();
+    dialogStore.notify('همه بسته‌های دارای نسخه جدید به‌روزرسانی شدند.', 'success');
+  } catch (err: any) {
+    dialogStore.notify(`خطا در به‌روزرسانی بسته‌ها: ${err?.message || 'خطای نامشخص'}`, 'error');
+  } finally {
+    isUpdatingAll.value = false;
+  }
 }
 
 async function exportBackup() {

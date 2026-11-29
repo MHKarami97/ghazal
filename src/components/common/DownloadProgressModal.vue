@@ -154,12 +154,14 @@
 import { computed } from 'vue';
 import { Download, X, Pause, Play, XCircle, RotateCw, CheckCircle, AlertTriangle } from 'lucide-vue-next';
 import { useDataStore } from '../../stores/dataStore';
+import { useDialogStore } from '../../stores/dialogStore';
 import type { DownloadProgress } from '../../services/PackageDownloadService';
 import { formatBytes } from '../../utils/formatters';
 import { toPersianDigits } from '../../utils/persianNormalizer';
 import InlineSpinner from './InlineSpinner.vue';
 
 var dataStore = useDataStore();
+var dialogStore = useDialogStore();
 var steps = ['آماده‌سازی', 'دریافت اشعار', 'ذخیره‌سازی'];
 
 function isRunning(item: DownloadProgress): boolean {
@@ -209,8 +211,15 @@ function barWidth(item: DownloadProgress): string {
   return `${item.percent}%`;
 }
 
-function confirmCancel(item: DownloadProgress) {
-  if (confirm(`دانلود «${item.title}» لغو شود؟ اشعار دریافت‌شده همین نوبت حذف می‌شوند.`)) {
+async function confirmCancel(item: DownloadProgress) {
+  var confirmed = await dialogStore.confirm({
+    title: 'لغو دانلود',
+    message: `دانلود «${item.title}» لغو شود؟ اشعار دریافت‌شده همین نوبت حذف می‌شوند.`,
+    confirmText: 'لغو دانلود',
+    cancelText: 'ادامه دانلود',
+    variant: 'danger'
+  });
+  if (confirmed) {
     dataStore.cancelDownload(item.packageId);
   }
 }

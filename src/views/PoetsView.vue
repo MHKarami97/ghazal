@@ -1,27 +1,51 @@
 <template>
   <div class="space-y-6 pb-12">
     <!-- عنوان و توضیح صفحه -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h2 class="text-2xl font-black text-ink-900 dark:text-ink-50">
           شاعران و سخن‌سرایان پارسی
         </h2>
         <p class="text-xs text-ink-500 mt-1">
-          مجموعه ۲۴۲ شاعر از گنجینه ادبیات کهن و معاصر ایران‌زمین
+          مجموعه {{ toPersianDigits(dataStore.poets.length || 246) }} شاعر از گنجینه ادبیات کهن و معاصر ایران‌زمین
         </p>
       </div>
 
-      <!-- جست‌وجوی شاعر -->
-      <div class="relative w-full sm:w-72">
-        <input
-          v-model="search"
-          type="text"
-          placeholder="جست‌وجوی نام شاعر..."
-          class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-light dark:bg-paper-surface text-ink-900 dark:text-ink-100 text-sm focus:ring-2 focus:ring-brand-500 outline-hidden"
-        />
-        <Search class="w-4 h-4 absolute right-3.5 top-3.5 text-ink-400" />
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+        <!-- دکمه باز و بسته کردن بخش دانلود گروهی -->
+        <button
+          type="button"
+          @click="showBatchManager = !showBatchManager"
+          class="px-4 py-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 shrink-0"
+          :class="showBatchManager || dataStore.batchProgress.active
+            ? 'bg-brand-600 border-brand-600 text-white shadow-xs'
+            : 'bg-paper-light dark:bg-paper-surface border-ink-200 dark:border-paper-border text-ink-800 dark:text-ink-100 hover:border-brand-500/50'"
+        >
+          <DownloadCloud class="w-4 h-4 shrink-0" />
+          <span>{{ showBatchManager ? 'بستن مدیریت دانلود' : 'مدیریت دانلود گروهی' }}</span>
+          <span
+            v-if="dataStore.batchProgress.active"
+            class="px-1.5 py-0.5 rounded-full text-[10px] bg-white/20 text-white"
+          >
+            {{ toPersianDigits(dataStore.batchProgress.completed + 1) }}/{{ toPersianDigits(dataStore.batchProgress.total) }}
+          </span>
+        </button>
+
+        <!-- جست‌وجوی شاعر -->
+        <div class="relative w-full sm:w-64">
+          <input
+            v-model="search"
+            type="text"
+            placeholder="جست‌وجوی نام شاعر..."
+            class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-light dark:bg-paper-surface text-ink-900 dark:text-ink-100 text-sm focus:ring-2 focus:ring-brand-500 outline-hidden"
+          />
+          <Search class="w-4 h-4 absolute right-3.5 top-3 text-ink-400" />
+        </div>
       </div>
     </div>
+
+    <!-- بخش مدیریت دانلود گروهی و فهرست‌های پیش‌فرض -->
+    <PoetBatchDownloadManager v-if="showBatchManager || dataStore.batchProgress.active" />
 
     <!-- وضعیت لودینگ اولیه -->
     <LoadingState v-if="dataStore.isLoadingManifest" message="در حال دریافت فهرست شاعران..." />
@@ -70,15 +94,17 @@
 
 <script setup lang="ts">
 import DownloadButton from '../components/common/DownloadButton.vue';
+import PoetBatchDownloadManager from '../components/common/PoetBatchDownloadManager.vue';
 import { ref, computed, onMounted } from 'vue';
 import { useDataStore } from '../stores/dataStore';
-import { normalizePersian } from '../utils/persianNormalizer';
+import { normalizePersian, toPersianDigits } from '../utils/persianNormalizer';
 import LoadingState from '../components/common/LoadingState.vue';
 import type { GanjoorPoetRef } from '../types/ganjoor';
-import { Search, Download, CheckCircle } from 'lucide-vue-next';
+import { Search, CheckCircle, DownloadCloud } from 'lucide-vue-next';
 
 var dataStore = useDataStore();
 var search = ref<string>('');
+var showBatchManager = ref<boolean>(false);
 
 onMounted(async function () {
   await dataStore.init();
@@ -100,12 +126,6 @@ function getPoetSlug(fullUrl: string): string {
 function isDownloaded(fullUrl: string): boolean {
   var slug = getPoetSlug(fullUrl);
   return dataStore.isPoetInstalled(slug);
-}
-
-function isDownloading(fullUrl: string): boolean {
-  var slug = getPoetSlug(fullUrl);
-  var pkgId = `poet:${slug}`;
-  return dataStore.activeProgress[pkgId]?.status === 'downloading';
 }
 
 async function downloadPoet(poet: GanjoorPoetRef) {

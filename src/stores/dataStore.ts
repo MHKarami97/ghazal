@@ -18,6 +18,23 @@ export const useDataStore = defineStore('data', () => {
   var isLoadingManifest = ref<boolean>(false);
   var isDownloadPanelOpen = ref<boolean>(false);
   var error = ref<string | null>(null);
+  var batchProgress = ref<{
+    active: boolean;
+    cancelled: boolean;
+    total: number;
+    completed: number;
+    failed: number;
+    currentTitle: string;
+    currentPackageId: string;
+  }>({
+    active: false,
+    cancelled: false,
+    total: 0,
+    completed: 0,
+    failed: 0,
+    currentTitle: '',
+    currentPackageId: ''
+  });
 
   var isSubscribed = false;
   var dismissTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -168,15 +185,20 @@ export const useDataStore = defineStore('data', () => {
     return !!prog && ACTIVE_STATUSES.indexOf(prog.status) !== -1;
   }
 
-  async function downloadPoet(poetSlug: string, poetName: string) {
+  async function downloadPoet(poetSlug: string, poetName: string, options?: { forceRefresh?: boolean }) {
     subscribeToDownloads();
-    await packageDownloadService.downloadPoet(poetSlug, poetName);
+    await packageDownloadService.downloadPoet(poetSlug, poetName, options);
     await loadInstalledPackages();
   }
 
-  async function downloadCategory(poetSlug: string, catPath: string, catTitle: string) {
+  async function downloadCategory(
+    poetSlug: string,
+    catPath: string,
+    catTitle: string,
+    options?: { forceRefresh?: boolean }
+  ) {
     subscribeToDownloads();
-    await packageDownloadService.downloadCategory(poetSlug, catPath, catTitle);
+    await packageDownloadService.downloadCategory(poetSlug, catPath, catTitle, options);
     await loadInstalledPackages();
   }
 
@@ -184,6 +206,106 @@ export const useDataStore = defineStore('data', () => {
     subscribeToDownloads();
     await packageDownloadService.downloadBasePackage();
     await loadInstalledPackages();
+  }
+
+  async function updatePackage(pkg: DataPackage) {
+    if (pkg.type === 'poet') {
+      await downloadPoet(pkg.slug, pkg.title, { forceRefresh: true });
+      await packageDownloadService.waitForCompletion(pkg.id);
+    } else if (pkg.type === 'category') {
+      var separator = pkg.slug.indexOf('/');
+      await downloadCategory(pkg.slug.slice(0, separator), pkg.slug.slice(separator + 1), pkg.title, {
+        forceRefresh: true
+      });
+      await packageDownloadService.waitForCompletion(pkg.id);
+    } else {
+      await downloadBasePackage();
+    }
+    await loadInstalledPackages();
+    await checkVersion();
+  }
+
+  async function updateAllOutdatedPackages() {
+    var outdated = installedPackages.value.filter(function (pkg) {
+      return pkg.status === 'update_available' && !isDownloadActive(pkg.id);
+    });
+    for (var i = 0; i < outdated.length; i++) {
+      await updatePackage(outdated[i]);
+    }
+  }
+
+  async function downloadPoetsBatch(items: { slug: string; name: string }[]): Promise<{ total: number; succeeded: number; failed: number; cancelled: boolean }> {
+    if (batchProgress.value.active) {
+      return { total: 0, succeeded: 0, failed: 0, cancelled: false };
+    }
+
+    var queue = items.filter(function (item) {
+      return !isPoetInstalled(item.slug) && !isDownloadActive(`poet:${item.slug}`);
+    });
+
+    if (queue.length === 0) {
+      return { total: 0, succeeded: 0, failed: 0, cancelled: false };
+    }
+
+    subscribeToDownloads();
+    batchProgress.value = {
+      active: true,
+      cancelled: false,
+      total: queue.length,
+      completed: 0,
+      failed: 0,
+      currentTitle: queue[0].name,
+      currentPackageId: `poet:${queue[0].slug}`
+    };
+
+    var succeeded = 0;
+    var failed = 0;
+
+    try {
+      for (var i = 0; i < queue.length; i++) {
+        if (batchProgress.value.cancelled) break;
+        var item = queue[i];
+        var pkgId = `poet:${item.slug}`;
+        batchProgress.value.currentTitle = item.name;
+        batchProgress.value.currentPackageId = pkgId;
+
+        await downloadPoet(item.slug, item.name);
+        var finalStatus = await packageDownloadService.waitForCompletion(pkgId);
+
+        if (finalStatus === 'completed') {
+          succeeded++;
+        } else if (finalStatus === 'error') {
+          failed++;
+        }
+
+        batchProgress.value.completed = i + 1;
+        batchProgress.value.failed = failed;
+
+        if (batchProgress.value.cancelled) break;
+      }
+    } finally {
+      var wasCancelled = batchProgress.value.cancelled;
+      batchProgress.value = {
+        active: false,
+        cancelled: false,
+        total: 0,
+        completed: 0,
+        failed: 0,
+        currentTitle: '',
+        currentPackageId: ''
+      };
+      await loadInstalledPackages();
+      return { total: queue.length, succeeded: succeeded, failed: failed, cancelled: wasCancelled };
+    }
+  }
+
+  function cancelBatchDownload() {
+    if (!batchProgress.value.active) return;
+    batchProgress.value.cancelled = true;
+    var currentId = batchProgress.value.currentPackageId;
+    if (currentId && isDownloadActive(currentId)) {
+      cancelDownload(currentId);
+    }
   }
 
   async function resumePackage(pkg: DataPackage) {
@@ -240,6 +362,7 @@ export const useDataStore = defineStore('data', () => {
     hasActiveDownloads,
     isDownloadPanelOpen,
     isLoadingManifest,
+    batchProgress,
     error,
     init,
     checkVersion,
@@ -254,6 +377,10 @@ export const useDataStore = defineStore('data', () => {
     downloadPoet,
     downloadCategory,
     downloadBasePackage,
+    updatePackage,
+    updateAllOutdatedPackages,
+    downloadPoetsBatch,
+    cancelBatchDownload,
     resumePackage,
     retryDownload,
     pauseDownload,

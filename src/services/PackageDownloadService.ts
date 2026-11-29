@@ -51,6 +51,7 @@ export class PackageDownloadService {
   private sessionSavedIds: Map<string, number[]> = new Map();
   private baselines: Map<string, TaskBaseline> = new Map();
   private cancelRequested: Set<string> = new Set();
+  private completionWaiters: Map<string, ((status: DownloadStatus) => void)[]> = new Map();
   private messageQueue: Promise<void> = Promise.resolve();
   private recovered = false;
 
@@ -223,6 +224,28 @@ export class PackageDownloadService {
     return !!prog && ACTIVE_STATUSES.indexOf(prog.status) !== -1;
   }
 
+  waitForCompletion(packageId: string): Promise<DownloadStatus> {
+    var prog = this.currentProgress.get(packageId);
+    if (!prog || ACTIVE_STATUSES.indexOf(prog.status) === -1) {
+      return Promise.resolve(prog ? prog.status : 'completed');
+    }
+    var self = this;
+    return new Promise<DownloadStatus>(function (resolve) {
+      var list = self.completionWaiters.get(packageId) || [];
+      list.push(resolve);
+      self.completionWaiters.set(packageId, list);
+    });
+  }
+
+  private resolveWaiters(packageId: string, status: DownloadStatus): void {
+    var list = this.completionWaiters.get(packageId);
+    if (!list || list.length === 0) return;
+    this.completionWaiters.delete(packageId);
+    for (var i = 0; i < list.length; i++) {
+      list[i](status);
+    }
+  }
+
   private publish(packageId: string, patch: Partial<DownloadProgress>): DownloadProgress {
     var previous = this.currentProgress.get(packageId) || {
       packageId: packageId,
@@ -244,6 +267,9 @@ export class PackageDownloadService {
 
     this.currentProgress.set(packageId, next);
     this.notify(packageId, next);
+    if (ACTIVE_STATUSES.indexOf(next.status) === -1) {
+      this.resolveWaiters(packageId, next.status);
+    }
     return next;
   }
 
@@ -271,7 +297,7 @@ export class PackageDownloadService {
     this.publish(packageId, { status: 'error', stage: 'دانلود با خطا متوقف شد', error: message });
   }
 
-  async downloadPoet(poetSlug: string, poetName: string): Promise<void> {
+  async downloadPoet(poetSlug: string, poetName: string, options?: { forceRefresh?: boolean }): Promise<void> {
     var pkgId = `poet:${poetSlug}`;
     if (this.isActive(pkgId)) return;
 
@@ -288,14 +314,20 @@ export class PackageDownloadService {
         slug: poetSlug,
         title: poetName || poet.Name,
         prefix: `/${poetSlug}/`,
-        fullUrls: fullUrls
+        fullUrls: fullUrls,
+        forceRefresh: options?.forceRefresh
       });
     } catch (err) {
       this.fail(pkgId, err);
     }
   }
 
-  async downloadCategory(poetSlug: string, catPath: string, catTitle: string): Promise<void> {
+  async downloadCategory(
+    poetSlug: string,
+    catPath: string,
+    catTitle: string,
+    options?: { forceRefresh?: boolean }
+  ): Promise<void> {
     var pkgId = `cat:${poetSlug}:${catPath}`;
     if (this.isActive(pkgId)) return;
 
@@ -308,7 +340,8 @@ export class PackageDownloadService {
         slug: `${poetSlug}/${catPath}`,
         title: catTitle || catPath,
         prefix: `/${poetSlug}/${catPath}/`,
-        fullUrls: fullUrls
+        fullUrls: fullUrls,
+        forceRefresh: options?.forceRefresh
       });
     } catch (err) {
       this.fail(pkgId, err);
@@ -497,22 +530,27 @@ export class PackageDownloadService {
 
   private async startPoemTask(
     pkgId: string,
-    info: { type: 'poet' | 'category'; slug: string; title: string; prefix: string; fullUrls: string[] }
+    info: { type: 'poet' | 'category'; slug: string; title: string; prefix: string; fullUrls: string[]; forceRefresh?: boolean }
   ): Promise<void> {
     this.throwIfCancelled(pkgId);
     this.publish(pkgId, { stage: 'بررسی اشعار ذخیره‌شده' });
 
-    var existingKeys = (await db.poems.where('FullUrl').startsWith(info.prefix).keys()) as string[];
-    var existing = new Set<string>(existingKeys.map((u) => this.normalizeUrl(u)));
-    var missing = info.fullUrls.filter((u) => !existing.has(this.normalizeUrl(u)));
-    var alreadyCompleted = info.fullUrls.length - missing.length;
-
-    var previous = await db.packages.get(pkgId);
+    var missing = info.fullUrls;
+    var alreadyCompleted = 0;
     var alreadyBytes = 0;
-    if (alreadyCompleted > 0) {
-      alreadyBytes = previous && previous.sizeBytes > 0
-        ? previous.sizeBytes
-        : (await this.measurePrefix(info.prefix)).bytes;
+
+    if (!info.forceRefresh) {
+      var existingKeys = (await db.poems.where('FullUrl').startsWith(info.prefix).keys()) as string[];
+      var existing = new Set<string>(existingKeys.map((u) => this.normalizeUrl(u)));
+      missing = info.fullUrls.filter((u) => !existing.has(this.normalizeUrl(u)));
+      alreadyCompleted = info.fullUrls.length - missing.length;
+
+      var previous = await db.packages.get(pkgId);
+      if (alreadyCompleted > 0) {
+        alreadyBytes = previous && previous.sizeBytes > 0
+          ? previous.sizeBytes
+          : (await this.measurePrefix(info.prefix)).bytes;
+      }
     }
 
     await db.packages.put(

@@ -44,33 +44,11 @@
         </span>
       </router-link>
     </nav>
-
-    <!-- کارت حافظه و وضعیت بسته‌ها در انتهای سایدبار -->
-    <div class="mt-auto pt-4 border-t border-ink-200/60 dark:border-paper-border">
-      <router-link
-        to="/settings"
-        class="block p-3 rounded-xl bg-paper-light dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border hover:border-brand-500/40 transition-colors"
-      >
-        <div class="flex items-center justify-between text-xs mb-1.5">
-          <span class="text-ink-500 dark:text-ink-400">بسته‌های آفلاین</span>
-          <span class="font-bold text-brand-600 dark:text-brand-400">
-            {{ toPersianDigits(dataStore.installedPackages.length) }} بسته
-          </span>
-        </div>
-        <div class="w-full bg-ink-200 dark:bg-ink-800 h-1.5 rounded-full overflow-hidden">
-          <div
-            class="bg-brand-500 h-full rounded-full transition-all duration-500"
-            :style="{ width: dataStore.installedPackages.length > 0 ? '60%' : '5%' }"
-          ></div>
-        </div>
-      </router-link>
-    </div>
   </aside>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useDataStore } from '../../stores/dataStore';
 import { useMemorizeStore } from '../../stores/memorizeStore';
 import { toPersianDigits } from '../../utils/persianNormalizer';
 import {
@@ -89,7 +67,6 @@ import {
   Settings
 } from 'lucide-vue-next';
 
-var dataStore = useDataStore();
 var memorizeStore = useMemorizeStore();
 
 var dueCount = computed(function () {
