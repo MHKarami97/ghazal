@@ -183,7 +183,7 @@
                 : 'text-ink-900 dark:text-ink-100')
         ]"
       >
-        <span ref="rightLineRef" :class="singleLineFit ? 'whitespace-nowrap' : ''">
+        <span ref="rightLineRef" :class="singleLineFit ? 'whitespace-nowrap' : 'whitespace-normal break-words'">
           <template v-for="(token, tIdx) in renderTokens(rightVerseText, 1)" :key="'r-' + tIdx">
             <span class="inline rounded-md transition-all duration-700 ease-out" :class="getWordHighlightClass(1, tIdx)">
               <span
@@ -214,7 +214,7 @@
                 : 'text-ink-900 dark:text-ink-100')
         ]"
       >
-        <span ref="leftLineRef" :class="singleLineFit ? 'whitespace-nowrap' : ''">
+        <span ref="leftLineRef" :class="singleLineFit ? 'whitespace-nowrap' : 'whitespace-normal break-words'">
           <template v-for="(token, tIdx) in renderTokens(leftVerseText, 2)" :key="'l-' + tIdx">
             <span class="inline rounded-md transition-all duration-700 ease-out" :class="getWordHighlightClass(2, tIdx)">
               <span
@@ -419,27 +419,44 @@ function fitCoupletFont() {
 
   var isDesktopWide = availableWidth >= 640;
   var gap = availableWidth >= 1024 ? 28 : (availableWidth >= 640 ? 20 : 0);
-  var maxTargetWidth = isDesktopWide ? Math.floor((availableWidth - gap) / 2) - 8 : (availableWidth - 16);
+  var maxTargetWidth = isDesktopWide ? Math.floor((availableWidth - gap) / 2) - 10 : (availableWidth - 16);
+  if (maxTargetWidth <= 40) return;
 
+  // اندازه‌گیری عرض تک‌خطی واقعی بدون رندر میانی
+  var prevRWhiteSpace = rEl.style.whiteSpace;
+  var prevLWhiteSpace = lEl.style.whiteSpace;
+  rEl.style.whiteSpace = 'nowrap';
+  lEl.style.whiteSpace = 'nowrap';
   var rWidth = measureLineWidth(rEl);
   var lWidth = measureLineWidth(lEl);
-  var maxMisraWidth = Math.max(rWidth, lWidth);
+  rEl.style.whiteSpace = prevRWhiteSpace;
+  lEl.style.whiteSpace = prevLWhiteSpace;
 
+  var maxMisraWidth = Math.max(rWidth, lWidth);
   var currentSize = effectiveFontSize.value || baseSize;
 
-  if (maxMisraWidth > maxTargetWidth && maxMisraWidth > 0) {
-    var ratio = maxTargetWidth / maxMisraWidth;
-    var targetSize = Math.floor(currentSize * ratio);
-    effectiveFontSize.value = Math.max(minSize, Math.min(baseSize, targetSize));
-  } else if (maxMisraWidth < maxTargetWidth * 0.85 && currentSize < baseSize) {
-    var upscaleRatio = maxTargetWidth / maxMisraWidth;
-    var recoveredSize = Math.min(baseSize, Math.floor(currentSize * Math.min(upscaleRatio, 1.15)));
-    effectiveFontSize.value = Math.max(minSize, recoveredSize);
-  } else {
+  if (maxMisraWidth <= 0) {
     effectiveFontSize.value = baseSize;
+    singleLineFit.value = true;
+    return;
   }
 
-  singleLineFit.value = true;
+  var naturalWidthAtBase = maxMisraWidth * (baseSize / currentSize);
+  if (naturalWidthAtBase <= maxTargetWidth) {
+    effectiveFontSize.value = baseSize;
+    singleLineFit.value = true;
+    return;
+  }
+
+  var idealSize = Math.floor(baseSize * (maxTargetWidth / naturalWidthAtBase));
+  if (idealSize >= minSize) {
+    effectiveFontSize.value = idealSize;
+    singleLineFit.value = true;
+  } else {
+    // مصرع بسیار طولانی است: برای جلوگیری از بیرون‌زدگی، خط شکسته می‌شود و با اندازه خوانا نمایش داده می‌شود
+    effectiveFontSize.value = Math.max(minSize, Math.round(baseSize * 0.88));
+    singleLineFit.value = false;
+  }
 }
 
 function scheduleFit() {

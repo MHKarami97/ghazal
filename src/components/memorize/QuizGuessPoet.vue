@@ -49,8 +49,6 @@ function selectOption(opt: string) {
   if (selectedOption.value !== null) return;
   selectedOption.value = opt;
   var isCorrect = opt === props.question.answer;
-  setTimeout(function () {
-    emit('answered', { isCorrect: isCorrect, answer: opt });
-  }, 1000);
+  emit('answered', { isCorrect: isCorrect, answer: opt });
 }
 </script>

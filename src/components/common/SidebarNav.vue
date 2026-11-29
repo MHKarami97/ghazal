@@ -1,19 +1,25 @@
 <template>
   <aside class="hidden md:flex flex-col w-64 h-screen sticky top-0 bg-paper-warm/70 dark:bg-paper-surface/60 backdrop-blur-md border-l border-ink-200/60 dark:border-paper-border p-4 transition-colors">
     <!-- نشان و نام برند -->
-    <div class="flex items-center gap-3 px-2 py-4 mb-4">
-      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-brand-500/20">
-        غ
+    <router-link to="/" class="flex items-center gap-3 px-2 py-4 mb-4 group">
+      <div class="w-11 h-11 rounded-2xl bg-amber-50/90 dark:bg-paper-light/95 border border-brand-500/25 p-1 flex items-center justify-center shadow-md shadow-brand-500/15 shrink-0 overflow-hidden group-hover:scale-105 transition-transform">
+        <img
+          src="/icons/icon-96.png"
+          alt="نشان غزل"
+          class="w-full h-full object-contain"
+          width="44"
+          height="44"
+        />
       </div>
       <div>
-        <h2 class="text-xl font-black text-ink-900 dark:text-ink-50 tracking-tight">
+        <h2 class="text-xl font-black text-ink-900 dark:text-ink-50 tracking-tight group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
           غـــــزل
         </h2>
         <p class="text-xs text-ink-500 dark:text-ink-400">
           گنجینه و آموزش شعر پارسی
         </p>
       </div>
-    </div>
+    </router-link>
 
     <!-- پیوندهای اصلی ناوبری -->
     <nav class="flex-1 space-y-1.5 overflow-y-auto">

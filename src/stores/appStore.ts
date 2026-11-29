@@ -6,6 +6,8 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 
 export type PoemCollapsibleSectionKey =
   | 'audioPlayer'
+  | 'readerToolbar'
+  | 'poemActions'
   | 'summary'
   | 'vocabulary'
   | 'quotations'
@@ -23,6 +25,8 @@ export interface CollapsibleSectionMeta {
 
 export var COLLAPSIBLE_SECTIONS_META: CollapsibleSectionMeta[] = [
   { key: 'audioPlayer', label: 'نوار پخش صوت و خوانش شعر', group: 'poem' },
+  { key: 'readerToolbar', label: 'نوار ابزار مطالعه (فونت، اندازه، آرایه و...)', group: 'poem' },
+  { key: 'poemActions', label: 'نوار حفظ کامل و اشتراک‌گذاری شعر', group: 'poem' },
   { key: 'summary', label: 'خلاصه شعر', group: 'poem' },
   { key: 'vocabulary', label: 'واژگان و بسامد کلمات این شعر', group: 'poem' },
   { key: 'quotations', label: 'نقل‌قول‌ها، استقبال‌ها و تضمین‌ها', group: 'poem' },
@@ -38,6 +42,8 @@ var COLLAPSED_SECTIONS_KEY = 'ghazal-collapsed-sections';
 function loadCollapsedSections(): Record<PoemCollapsibleSectionKey, boolean> {
   var defaults: Record<PoemCollapsibleSectionKey, boolean> = {
     audioPlayer: false,
+    readerToolbar: false,
+    poemActions: false,
     summary: false,
     vocabulary: false,
     quotations: false,
@@ -86,6 +92,7 @@ export const useAppStore = defineStore('app', () => {
   var showDiacritics = ref<boolean>(localStorage.getItem('ghazal-show-diacritics') !== 'false');
   var showAbjad = ref<boolean>(localStorage.getItem('ghazal-show-abjad') === 'true');
   var wordClickEnabled = ref<boolean>(localStorage.getItem('ghazal-word-click') !== 'false');
+  var quizAutoAdvance = ref<boolean>(localStorage.getItem('ghazal-quiz-auto-advance') === 'true');
   var notificationEnabled = ref<boolean>(localStorage.getItem('ghazal-notif') === 'true');
   var collapsedSections = ref<Record<PoemCollapsibleSectionKey, boolean>>(loadCollapsedSections());
 
@@ -205,6 +212,10 @@ export const useAppStore = defineStore('app', () => {
     localStorage.setItem('ghazal-word-click', String(val));
   });
 
+  watch(quizAutoAdvance, function (val) {
+    localStorage.setItem('ghazal-quiz-auto-advance', String(val));
+  });
+
   // اعمال اولیه تم و پیش‌بارگذاری فونت منتخب شعر
   applyTheme(savedTheme);
   void preloadPoemFont(poemFont.value);
@@ -227,6 +238,7 @@ export const useAppStore = defineStore('app', () => {
     showDiacritics,
     showAbjad,
     wordClickEnabled,
+    quizAutoAdvance,
     notificationEnabled,
     collapsedSections,
     isSectionCollapsed,

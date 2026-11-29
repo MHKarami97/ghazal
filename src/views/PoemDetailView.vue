@@ -5,7 +5,29 @@
     <template v-else-if="readingStore.currentPoem">
       <div class="flex flex-col lg:flex-row gap-5 lg:gap-6">
         <!-- ستون اصلی خواندن شعر -->
-        <main class="flex-1 max-w-4xl mx-auto w-full min-w-0">
+        <main
+          class="flex-1 max-w-4xl mx-auto w-full min-w-0 relative"
+          @touchstart.passive="onPoemTouchStart"
+          @touchmove.passive="onPoemTouchMove"
+          @touchend.passive="onPoemTouchEnd"
+          @touchcancel.passive="onPoemTouchCancel"
+        >
+          <!-- نشانگر کشیدن انگشت برای شعر قبلی / بعدی در موبایل -->
+          <transition name="fade">
+            <div
+              v-if="swipeIndicator"
+              class="md:hidden fixed top-20 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full border shadow-lifted backdrop-blur-md text-xs font-bold flex items-center gap-2 pointer-events-none transition-all"
+              :class="swipeIndicator.ready
+                ? 'bg-brand-600 text-white border-brand-500 scale-105'
+                : 'bg-paper-light/95 dark:bg-paper-surface/95 text-ink-800 dark:text-ink-100 border-ink-200 dark:border-paper-border'"
+            >
+              <ArrowRight v-if="swipeIndicator.direction === 'prev'" class="w-3.5 h-3.5 shrink-0" />
+              <span class="truncate max-w-[200px]">
+                {{ swipeIndicator.direction === 'next' ? 'شعر بعدی:' : 'شعر قبلی:' }} {{ swipeIndicator.title }}
+              </span>
+              <ArrowLeft v-if="swipeIndicator.direction === 'next'" class="w-3.5 h-3.5 shrink-0" />
+            </div>
+          </transition>
           <!-- سربرگ شعر: عنوان، شاعر، وزن و قافیه -->
           <div class="text-center pb-6 mb-6 border-b border-ink-200/60 dark:border-paper-border">
             <div class="text-xs font-bold text-brand-600 dark:text-brand-400 mb-2">
@@ -72,12 +94,12 @@
           <ReaderToolbar @toggle-literary-panel="showMobileLiterary = !showMobileLiterary" />
 
           <!-- نوار محاسبه ابجد کل شعر -->
-          <div
+          <section
             v-if="appStore.showAbjad && !appStore.readingMode && poemAbjad.kabir > 0"
-            class="mb-4 p-3.5 rounded-2xl bg-amber-500/10 dark:bg-amber-500/5 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 text-xs"
+            class="mb-4 p-3.5 sm:p-4 rounded-2xl bg-paper-light dark:bg-paper-surface border border-amber-500/30 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs"
           >
-            <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
                 <Calculator class="w-4 h-4" />
               </div>
               <div>
@@ -89,43 +111,77 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-1 rounded-lg bg-paper-light dark:bg-paper-dark border border-amber-500/25 font-bold text-amber-800 dark:text-amber-200">
+              <span class="px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/25 font-bold text-amber-800 dark:text-amber-200">
                 ابجد کبیر کل: {{ formatAbjadNumber(poemAbjad.kabir) }}
               </span>
               <span
                 v-if="titleAbjad.kabir > 0"
-                class="px-2.5 py-1 rounded-lg bg-paper-light dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border text-ink-700 dark:text-ink-300"
+                class="px-2.5 py-1 rounded-xl bg-paper-warm/70 dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border text-ink-700 dark:text-ink-300"
               >
                 عنوان: {{ formatAbjadNumber(titleAbjad.kabir) }}
               </span>
-              <span class="px-2.5 py-1 rounded-lg bg-paper-light dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border text-ink-600 dark:text-ink-400">
+              <span class="px-2.5 py-1 rounded-xl bg-paper-warm/70 dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border text-ink-600 dark:text-ink-400">
                 صغیر (۹ / ۱۲): {{ toPersianDigits(poemAbjad.saghir9) }} / {{ toPersianDigits(poemAbjad.saghir12) }}
               </span>
             </div>
-          </div>
+          </section>
 
           <!-- نوار اقدام‌های کل شعر (حفظ کامل و اشتراک‌گذاری/خروجی) -->
-          <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3.5 rounded-2xl bg-paper-warm/70 dark:bg-paper-surface border border-ink-200/60 dark:border-paper-border text-xs mb-4">
-            <div class="flex items-center gap-2 min-w-0">
-              <div class="w-7 h-7 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold shrink-0">
-                <Brain class="w-4 h-4" />
+          <section class="mb-4 p-3.5 sm:p-4 rounded-2xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-2xs text-xs">
+            <div
+              class="flex items-center justify-between gap-2"
+              :class="!isActionsCollapsed ? 'pb-3 mb-3 border-b border-ink-200/60 dark:border-paper-border' : ''"
+            >
+              <button
+                type="button"
+                @click="appStore.toggleSectionCollapsed('poemActions')"
+                :aria-expanded="!isActionsCollapsed"
+                class="flex items-center gap-2.5 text-right group min-w-0 flex-1"
+              >
+                <div class="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                  <Brain class="w-4 h-4" />
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-bold text-xs sm:text-sm text-ink-900 dark:text-ink-50 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
+                    حفظ و اشتراک‌گذاری شعر
+                  </h3>
+                  <p v-if="memorizedCoupletCount > 0" class="text-[11px] text-ink-500 truncate">
+                    {{ toPersianDigits(memorizedCoupletCount) }} از {{ toPersianDigits(coupletPairs.length) }} بیت در جعبه حفظ شما
+                  </p>
+                  <p v-else class="text-[11px] text-ink-500 truncate">
+                    این شعر هنوز به جعبه حفظ اضافه نشده است
+                  </p>
+                </div>
+              </button>
+
+              <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <span
+                  v-if="memorizedCoupletCount > 0"
+                  class="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-300 text-[10px] sm:text-[11px] font-bold whitespace-nowrap"
+                >
+                  {{ toPersianDigits(memorizedCoupletCount) }}/{{ toPersianDigits(coupletPairs.length) }}
+                </span>
+                <button
+                  type="button"
+                  @click="appStore.toggleSectionCollapsed('poemActions')"
+                  :aria-expanded="!isActionsCollapsed"
+                  :title="isActionsCollapsed ? 'باز کردن بخش حفظ و اشتراک' : 'بستن بخش حفظ و اشتراک'"
+                  class="w-8 h-8 rounded-xl border border-ink-200/80 dark:border-paper-border bg-paper-warm/60 dark:bg-paper-dark hover:bg-brand-500/10 hover:border-brand-500/40 text-ink-600 dark:text-ink-300 hover:text-brand-600 transition-colors flex items-center justify-center shrink-0"
+                >
+                  <ChevronDown v-if="isActionsCollapsed" class="w-4 h-4" />
+                  <ChevronUp v-else class="w-4 h-4" />
+                </button>
               </div>
-              <span v-if="memorizedCoupletCount > 0" class="font-bold text-ink-900 dark:text-ink-50 truncate">
-                {{ toPersianDigits(memorizedCoupletCount) }} از {{ toPersianDigits(coupletPairs.length) }} بیت در جعبه حفظ شما قرار دارد
-              </span>
-              <span v-else class="text-ink-500 truncate">
-                این شعر هنوز به جعبه حفظ اضافه نشده است
-              </span>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div v-show="!isActionsCollapsed" class="flex flex-wrap items-center justify-end gap-2">
               <button
                 @click="onShareFullPoem"
                 type="button"
-                class="flex-1 sm:flex-none justify-center px-3 py-1.5 rounded-xl border border-brand-500/40 bg-paper-light dark:bg-paper-dark hover:bg-brand-500/10 text-brand-700 dark:text-brand-300 font-bold transition-colors flex items-center gap-1.5 shadow-2xs"
+                class="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-xl border border-brand-500/40 bg-paper-warm/60 dark:bg-paper-dark hover:bg-brand-500/10 text-brand-700 dark:text-brand-300 font-bold transition-colors flex items-center gap-1.5 shadow-2xs whitespace-nowrap"
                 title="خروجی تصویر، متن کامل و لینک اشتراک کل شعر"
               >
-                <Share2 class="w-3.5 h-3.5" />
+                <Share2 class="w-3.5 h-3.5 shrink-0" />
                 <span>اشتراک و خروجی شعر</span>
               </button>
 
@@ -133,24 +189,24 @@
                 v-if="memorizedCoupletCount > 0"
                 @click="onRemoveEntirePoemFromMemorize"
                 type="button"
-                class="flex-1 sm:flex-none justify-center px-3 py-1.5 rounded-xl border border-rose-500/40 text-rose-600 dark:text-rose-400 font-bold hover:bg-rose-500/10 transition-colors flex items-center gap-1.5"
+                class="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-xl border border-rose-500/40 text-rose-600 dark:text-rose-400 font-bold hover:bg-rose-500/10 transition-colors flex items-center gap-1.5 whitespace-nowrap"
                 title="حذف تمام ابیات این شعر از فهرست حفظ"
               >
-                <Trash2 class="w-3.5 h-3.5" />
+                <Trash2 class="w-3.5 h-3.5 shrink-0" />
                 <span>حذف کامل از حفظ</span>
               </button>
               <button
                 v-else
                 @click="onAddEntirePoemToMemorize"
                 type="button"
-                class="flex-1 sm:flex-none justify-center px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold transition-all shadow-xs flex items-center gap-1.5"
+                class="flex-1 sm:flex-none justify-center px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold transition-all shadow-xs flex items-center gap-1.5 whitespace-nowrap"
                 title="افزودن تمام ابیات این شعر به فهرست حفظ"
               >
-                <Brain class="w-3.5 h-3.5" />
+                <Brain class="w-3.5 h-3.5 shrink-0" />
                 <span>حفظ کامل این شعر</span>
               </button>
             </div>
-          </div>
+          </section>
 
           <!-- متن ابیات شعر -->
           <div :class="isCompactCouplets ? 'space-y-0.5 sm:space-y-1' : 'space-y-3 sm:space-y-4'">
@@ -196,28 +252,36 @@
           <!-- خلاصه شعر (در انتهای ابیات) -->
           <section
             v-if="poemSummaryText"
-            class="mt-10 p-5 rounded-2xl bg-paper-warm/70 dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border space-y-2.5 shadow-2xs"
+            class="mt-6 sm:mt-8 p-3.5 sm:p-5 rounded-2xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border space-y-3 shadow-2xs"
           >
-            <div class="flex items-center justify-between gap-2">
+            <div
+              class="flex items-center justify-between gap-2"
+              :class="!isSummaryCollapsed ? 'pb-3 border-b border-ink-200/60 dark:border-paper-border' : ''"
+            >
               <button
                 type="button"
                 @click="appStore.toggleSectionCollapsed('summary')"
                 :aria-expanded="!isSummaryCollapsed"
-                class="flex items-center gap-2 text-right group min-w-0 flex-1"
+                class="flex items-center gap-2.5 text-right group min-w-0 flex-1"
               >
-                <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
                   <BookOpen class="w-4 h-4" />
                 </div>
-                <h3 class="font-bold text-sm text-ink-900 dark:text-ink-50 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                  خلاصه شعر
-                </h3>
+                <div class="min-w-0">
+                  <h3 class="font-bold text-xs sm:text-sm text-ink-900 dark:text-ink-50 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
+                    خلاصه شعر
+                  </h3>
+                  <p class="text-[11px] text-ink-500 truncate mt-0.5">
+                    چکیده و شرح اجمالی سروده
+                  </p>
+                </div>
               </button>
               <button
                 type="button"
                 @click="appStore.toggleSectionCollapsed('summary')"
                 :aria-expanded="!isSummaryCollapsed"
                 :title="isSummaryCollapsed ? 'باز کردن خلاصه شعر' : 'بستن خلاصه شعر'"
-                class="p-1.5 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-light dark:bg-paper-dark text-ink-600 dark:text-ink-300 transition-colors shrink-0"
+                class="w-8 h-8 rounded-xl border border-ink-200/80 dark:border-paper-border bg-paper-warm/60 dark:bg-paper-dark hover:bg-brand-500/10 hover:border-brand-500/40 text-ink-600 dark:text-ink-300 hover:text-brand-600 transition-colors flex items-center justify-center shrink-0"
               >
                 <ChevronDown v-if="isSummaryCollapsed" class="w-4 h-4" />
                 <ChevronUp v-else class="w-4 h-4" />
@@ -242,54 +306,65 @@
           <PoemQuotationsCard :quotations="quotations" />
 
           <!-- بخش اشعار هم‌وزن و هم‌آهنگ -->
-          <div v-if="similarPoems.length > 0" class="mt-12 pt-8 border-t border-ink-200/80 dark:border-paper-border space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <section
+            v-if="similarPoems.length > 0"
+            class="mt-5 sm:mt-6 p-3.5 sm:p-5 rounded-2xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-2xs space-y-4"
+          >
+            <div
+              class="flex items-center justify-between gap-2"
+              :class="!isSimilarCollapsed ? 'pb-3 border-b border-ink-200/60 dark:border-paper-border' : ''"
+            >
               <button
                 type="button"
                 @click="appStore.toggleSectionCollapsed('similarPoems')"
                 :aria-expanded="!isSimilarCollapsed"
-                class="flex items-center gap-2 text-right group min-w-0 flex-1"
+                class="flex items-center gap-2.5 text-right group min-w-0 flex-1"
               >
-                <Music class="w-5 h-5 text-brand-600 shrink-0" />
-                <h3 class="font-bold text-base text-ink-900 dark:text-ink-50 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                  اشعار هم‌وزن و هم‌آهنگ با این شعر
-                </h3>
+                <div class="w-8 h-8 rounded-xl bg-brand-500/15 text-brand-700 dark:text-brand-300 flex items-center justify-center shrink-0">
+                  <Music class="w-4 h-4" />
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-bold text-xs sm:text-sm text-ink-900 dark:text-ink-50 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
+                    اشعار هم‌وزن و هم‌آهنگ
+                  </h3>
+                  <p class="text-[11px] text-ink-500 truncate mt-0.5">
+                    هم‌وزن در دیوان‌های آفلاین دستگاه ({{ poemRhythm }})
+                  </p>
+                </div>
               </button>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-300 text-[11px] font-bold">
+              <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <span class="px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-300 text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
                   {{ toPersianDigits(similarPoems.length) }} شعر
                 </span>
                 <router-link
                   v-if="poemRhythm"
                   :to="`/search?rhythm=${encodeURIComponent(poemRhythm)}`"
-                  class="text-xs font-bold text-brand-600 hover:text-brand-700 transition-colors"
+                  class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl border border-ink-200/80 dark:border-paper-border bg-paper-warm/60 dark:bg-paper-dark hover:border-brand-500/60 text-[11px] font-bold text-ink-700 dark:text-ink-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors items-center gap-1 whitespace-nowrap"
                 >
-                  کاوش همه در جست‌وجو
+                  <span>کاوش همه</span>
+                  <ArrowLeft class="w-3 h-3" />
                 </router-link>
                 <button
                   type="button"
                   @click="appStore.toggleSectionCollapsed('similarPoems')"
                   :aria-expanded="!isSimilarCollapsed"
                   :title="isSimilarCollapsed ? 'باز کردن اشعار هم‌وزن' : 'بستن اشعار هم‌وزن'"
-                  class="p-1.5 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-light dark:bg-paper-surface text-ink-600 dark:text-ink-300 transition-colors"
+                  class="w-8 h-8 rounded-xl border border-ink-200/80 dark:border-paper-border bg-paper-warm/60 dark:bg-paper-dark hover:bg-brand-500/10 hover:border-brand-500/40 text-ink-600 dark:text-ink-300 hover:text-brand-600 transition-colors flex items-center justify-center shrink-0"
                 >
                   <ChevronDown v-if="isSimilarCollapsed" class="w-4 h-4" />
                   <ChevronUp v-else class="w-4 h-4" />
                 </button>
               </div>
             </div>
-            <div v-show="!isSimilarCollapsed" class="space-y-4">
-              <p class="text-xs text-ink-500">
-                این سروده‌ها از میان دیوان‌های دانلودشده در دیتابیس دستگاه شما با همین ریتم عروضی ({{ poemRhythm }}) شناسایی شده‌اند:
-              </p>
+            <div v-show="!isSimilarCollapsed" class="space-y-3">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <router-link
                   v-for="simPoem in similarPoems"
                   :key="simPoem.Id"
                   :to="getSimilarPoemLink(simPoem)"
-                  class="p-4 rounded-2xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border hover:border-brand-500/50 hover:shadow-soft transition-all block group"
+                  class="p-3.5 sm:p-4 rounded-2xl bg-paper-warm/50 dark:bg-paper-dark/60 border border-ink-200/70 dark:border-paper-border hover:border-brand-500/50 transition-all block group min-w-0"
                 >
-                  <div class="text-xs font-bold text-brand-700 dark:text-brand-300 mb-1.5 group-hover:text-brand-600 transition-colors">
+                  <div class="text-xs font-bold text-brand-700 dark:text-brand-300 mb-1.5 group-hover:text-brand-600 transition-colors truncate">
                     {{ simPoem.FullTitle || simPoem.Title }}
                   </div>
                   <div v-if="simPoem.Verses && simPoem.Verses.length" class="text-xs text-ink-600 dark:text-ink-300 font-medium truncate">
@@ -297,8 +372,17 @@
                   </div>
                 </router-link>
               </div>
+              <div v-if="poemRhythm" class="sm:hidden flex justify-end pt-1">
+                <router-link
+                  :to="`/search?rhythm=${encodeURIComponent(poemRhythm)}`"
+                  class="inline-flex items-center gap-1 text-xs font-bold text-brand-600 dark:text-brand-400"
+                >
+                  <span>کاوش همه در جست‌وجو</span>
+                  <ArrowLeft class="w-3.5 h-3.5" />
+                </router-link>
+              </div>
             </div>
-          </div>
+          </section>
 
           <!-- ترانه‌ها و آثار موسیقایی مرتبط (در پایین صفحه شعر) -->
           <PoemSongsCard
@@ -311,38 +395,40 @@
           <!-- ناوبری شعر بعدی و شعر قبلی در دفتر -->
           <nav
             v-if="prevPoem || nextPoem"
-            class="mt-10 pt-6 border-t border-ink-200/80 dark:border-paper-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs"
+            class="mt-6 pt-5 border-t border-ink-200/80 dark:border-paper-border flex flex-row items-center justify-between gap-2 sm:gap-3 text-xs"
             aria-label="پیمایش اشعار این دفتر"
           >
             <router-link
               v-if="prevPoem"
               :to="prevPoem.route"
-              class="flex-1 p-3.5 rounded-2xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border hover:border-brand-500/50 hover:bg-brand-50/10 transition-all flex items-center gap-2.5 group"
+              class="min-w-0 flex-1 sm:flex-initial sm:min-w-[160px] px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl border border-ink-200/80 dark:border-paper-border bg-paper-light/90 dark:bg-paper-surface hover:bg-brand-500/10 hover:border-brand-500/40 text-ink-700 dark:text-ink-200 hover:text-brand-600 dark:hover:text-brand-400 transition-all flex items-center gap-1.5 sm:gap-2 shadow-2xs group"
+              :title="`شعر قبلی: ${prevPoem.title}`"
             >
-              <ArrowRight class="w-4 h-4 text-brand-600 shrink-0 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
               <div class="min-w-0 flex-1 text-right">
-                <span class="text-[11px] text-ink-400 block mb-0.5">شعر قبلی:</span>
-                <span class="font-bold text-ink-900 dark:text-ink-50 truncate block group-hover:text-brand-600 transition-colors">
-                  {{ prevPoem.title }}
+                <span class="hidden sm:block text-[10px] text-ink-400 leading-tight">شعر قبلی:</span>
+                <span class="font-bold truncate block text-[11px] sm:text-xs">
+                  <span class="sm:hidden">قبلی · </span>{{ prevPoem.title }}
                 </span>
               </div>
             </router-link>
-            <div v-else class="flex-1 hidden sm:block"></div>
+            <div v-else class="flex-1 sm:flex-initial"></div>
 
             <router-link
               v-if="nextPoem"
               :to="nextPoem.route"
-              class="flex-1 p-3.5 rounded-2xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border hover:border-brand-500/50 hover:bg-brand-50/10 transition-all flex items-center justify-between gap-2.5 group"
+              class="min-w-0 flex-1 sm:flex-initial sm:min-w-[160px] px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl border border-ink-200/80 dark:border-paper-border bg-paper-light/90 dark:bg-paper-surface hover:bg-brand-500/10 hover:border-brand-500/40 text-ink-700 dark:text-ink-200 hover:text-brand-600 dark:hover:text-brand-400 transition-all flex items-center justify-end gap-1.5 sm:gap-2 shadow-2xs group"
+              :title="`شعر بعدی: ${nextPoem.title}`"
             >
               <div class="min-w-0 flex-1 text-left">
-                <span class="text-[11px] text-ink-400 block mb-0.5">شعر بعدی:</span>
-                <span class="font-bold text-ink-900 dark:text-ink-50 truncate block group-hover:text-brand-600 transition-colors">
-                  {{ nextPoem.title }}
+                <span class="hidden sm:block text-[10px] text-ink-400 leading-tight">شعر بعدی:</span>
+                <span class="font-bold truncate block text-[11px] sm:text-xs">
+                  <span class="sm:hidden">بعدی · </span>{{ nextPoem.title }}
                 </span>
               </div>
-              <ArrowLeft class="w-4 h-4 text-brand-600 shrink-0 group-hover:-translate-x-1 transition-transform" />
+              <ArrowLeft class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-600 shrink-0 group-hover:-translate-x-0.5 transition-transform" />
             </router-link>
-            <div v-else class="flex-1 hidden sm:block"></div>
+            <div v-else class="flex-1 sm:flex-initial"></div>
           </nav>
         </main>
 
@@ -465,8 +551,9 @@
 <script setup lang="ts">
 import EmptyState from '../components/common/EmptyState.vue';
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useAppStore } from '../stores/appStore';
+import { useDialogStore } from '../stores/dialogStore';
 import { useReadingStore } from '../stores/readingStore';
 import { useMemorizeStore } from '../stores/memorizeStore';
 import { useLiteraryStore } from '../stores/literaryStore';
@@ -513,7 +600,9 @@ import {
 } from 'lucide-vue-next';
 
 var route = useRoute();
+var router = useRouter();
 var appStore = useAppStore();
+var dialogStore = useDialogStore();
 var readingStore = useReadingStore();
 var memorizeStore = useMemorizeStore();
 var literaryStore = useLiteraryStore();
@@ -551,6 +640,10 @@ var nextPoem = ref<{ title: string; route: string } | null>(null);
 var showStepMemorizer = ref<boolean>(false);
 var activeStepCard = ref<MemorizeCard | null>(null);
 
+var isActionsCollapsed = computed(function () {
+  return appStore.isSectionCollapsed('poemActions');
+});
+
 var isSummaryCollapsed = computed(function () {
   return appStore.isSectionCollapsed('summary');
 });
@@ -558,6 +651,113 @@ var isSummaryCollapsed = computed(function () {
 var isSimilarCollapsed = computed(function () {
   return appStore.isSectionCollapsed('similarPoems');
 });
+
+// منطق کشیدن انگشت چپ و راست برای پیمایش شعر قبلی / بعدی در موبایل
+var swipeStartX = 0;
+var swipeStartY = 0;
+var swipeStartTime = 0;
+var swipeTracking = false;
+var swipeIndicator = ref<{ direction: 'next' | 'prev'; title: string; ready: boolean } | null>(null);
+
+function isSwipeIgnoredTarget(target: EventTarget | null): boolean {
+  var el = target as HTMLElement | null;
+  if (!el) return false;
+  if (el.closest('input, textarea, select, button, a, audio, [data-no-swipe]')) {
+    return true;
+  }
+  var scrollable = el.closest('.overflow-x-auto');
+  if (scrollable && scrollable.scrollWidth > scrollable.clientWidth + 4) {
+    return true;
+  }
+  return false;
+}
+
+function onPoemTouchStart(e: TouchEvent) {
+  if (typeof window !== 'undefined' && window.innerWidth >= 768) return;
+  if (e.touches.length !== 1) {
+    swipeTracking = false;
+    swipeIndicator.value = null;
+    return;
+  }
+  if (
+    showMobileLiterary.value ||
+    showExportModal.value ||
+    showStepMemorizer.value ||
+    showCollectionModal.value ||
+    showWordModal.value
+  ) {
+    swipeTracking = false;
+    return;
+  }
+  if (isSwipeIgnoredTarget(e.target)) {
+    swipeTracking = false;
+    return;
+  }
+  swipeStartX = e.touches[0].clientX;
+  swipeStartY = e.touches[0].clientY;
+  swipeStartTime = Date.now();
+  swipeTracking = true;
+  swipeIndicator.value = null;
+}
+
+function onPoemTouchMove(e: TouchEvent) {
+  if (!swipeTracking || e.touches.length !== 1) return;
+  var dx = e.touches[0].clientX - swipeStartX;
+  var dy = e.touches[0].clientY - swipeStartY;
+
+  if (Math.abs(dy) > 45 && Math.abs(dx) < Math.abs(dy) * 1.4) {
+    swipeTracking = false;
+    swipeIndicator.value = null;
+    return;
+  }
+
+  if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    // در ساختار راست‌به‌چپ: کشیدن به راست (dx > 0) = شعر بعدی (سمت چپ)، کشیدن به چپ (dx < 0) = شعر قبلی (سمت راست)
+    var target = dx > 0 ? nextPoem.value : prevPoem.value;
+    if (target) {
+      swipeIndicator.value = {
+        direction: dx > 0 ? 'next' : 'prev',
+        title: target.title,
+        ready: Math.abs(dx) >= 75
+      };
+    } else {
+      swipeIndicator.value = null;
+    }
+  } else {
+    swipeIndicator.value = null;
+  }
+}
+
+function onPoemTouchEnd(e: TouchEvent) {
+  if (!swipeTracking) {
+    swipeIndicator.value = null;
+    return;
+  }
+  swipeTracking = false;
+  var touch = e.changedTouches[0];
+  if (!touch) {
+    swipeIndicator.value = null;
+    return;
+  }
+  var dx = touch.clientX - swipeStartX;
+  var dy = touch.clientY - swipeStartY;
+  var elapsed = Date.now() - swipeStartTime;
+  swipeIndicator.value = null;
+
+  if (elapsed > 800) return;
+  if (Math.abs(dx) < 75) return;
+  if (Math.abs(dx) < Math.abs(dy) * 1.6) return;
+
+  var target = dx > 0 ? nextPoem.value : prevPoem.value;
+  if (target) {
+    router.push(target.route);
+  }
+}
+
+function onPoemTouchCancel() {
+  swipeTracking = false;
+  swipeIndicator.value = null;
+}
 
 var resolvedPoetSlug = computed(function () {
   return (
@@ -829,6 +1029,14 @@ async function onAddToMemorize(coupletIndex: number) {
 
 async function onAddEntirePoemToMemorize() {
   if (!readingStore.currentPoem) return;
+  var confirmed = await dialogStore.confirm({
+    title: 'افزودن به جعبه حفظ',
+    message: `آیا مایلید تمام ${toPersianDigits(coupletPairs.value.length)} بیت این شعر به جعبه حفظ شما افزوده شود؟`,
+    confirmText: 'افزودن به حفظ',
+    cancelText: 'انصراف'
+  });
+  if (!confirmed) return;
+
   var poem = readingStore.currentPoem;
   var poetName = readingStore.currentPoet?.Nickname || poetSlug.value;
   var list = coupletPairs.value.map(function (pair) {
@@ -842,13 +1050,21 @@ async function onAddEntirePoemToMemorize() {
     };
   });
   var res = await memorizeStore.addPoemCards(list);
-  alert(`تمام ${toPersianDigits(res.added)} بیت این شعر به جعبه حفظ شما افزوده شد.`);
+  dialogStore.notify(`تمام ${toPersianDigits(res.added)} بیت این شعر به جعبه حفظ شما افزوده شد.`, 'success');
 }
 
 async function onRemoveEntirePoemFromMemorize() {
   if (!readingStore.currentPoem) return;
-  if (!confirm('آیا مایلید تمام ابیات این شعر از فهرست حفظ شما حذف شود؟')) return;
+  var confirmed = await dialogStore.confirm({
+    title: 'حذف از جعبه حفظ',
+    message: 'آیا مایلید تمام ابیات این شعر از فهرست حفظ شما حذف شود؟',
+    confirmText: 'حذف ابیات',
+    cancelText: 'انصراف',
+    variant: 'danger'
+  });
+  if (!confirmed) return;
   await memorizeStore.deletePoemCards(readingStore.currentPoem.Id);
+  dialogStore.notify('ابیات این شعر از فهرست حفظ حذف شد.', 'info');
 }
 
 async function onStepMemorize(coupletIndex: number) {
@@ -895,9 +1111,9 @@ async function saveToCollection(collectionId: number) {
 
   showCollectionModal.value = false;
   if (success) {
-    alert('بیت با موفقیت به مجموعه افزوده شد.');
+    dialogStore.notify('بیت با موفقیت به مجموعه افزوده شد.', 'success');
   } else {
-    alert('این بیت قبلاً در این مجموعه ذخیره شده بود.');
+    dialogStore.notify('این بیت قبلاً در این مجموعه ذخیره شده بود.', 'info');
   }
 }
 

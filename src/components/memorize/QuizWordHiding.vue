@@ -124,7 +124,7 @@ function toggleReveal(key: string) {
 }
 
 function confirmMastery(success: boolean) {
-  emit('answered', { isCorrect: success, answer: 'rehearsed' });
+  emit('answered', { isCorrect: success, answer: 'rehearsed', immediate: true });
   temporarilyRevealed.value.clear();
   currentLevel.value = 30;
 }

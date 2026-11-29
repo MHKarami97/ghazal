@@ -6,7 +6,7 @@
     <!-- خلاصه پایان جلسه آزمون -->
     <div
       v-else-if="isFinished"
-      class="p-8 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft text-center space-y-6"
+      class="p-6 sm:p-8 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft text-center space-y-6"
     >
       <div class="w-16 h-16 mx-auto rounded-3xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold text-2xl">
         <Award class="w-8 h-8" />
@@ -77,20 +77,40 @@
 
     <!-- جریان سؤالات فعال -->
     <template v-else-if="currentQuestion">
-      <!-- نوار پیشرفت بالای سوال -->
-      <div class="flex items-center justify-between text-xs text-ink-500 mb-2">
-        <span>سؤال {{ toPersianDigits(currentIndex + 1) }} از {{ toPersianDigits(questions.length) }}</span>
-        <span>دقت: {{ toPersianDigits(accuracyPercent) }}٪</span>
-      </div>
-      <div class="w-full bg-ink-200 dark:bg-ink-800 h-2 rounded-full overflow-hidden">
-        <div
-          class="bg-brand-500 h-full rounded-full transition-all duration-300"
-          :style="{ width: `${((currentIndex + 1) / questions.length) * 100}%` }"
-        ></div>
+      <!-- نوار پیشرفت بالای سوال و تنظیم عبور به بعدی -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-500">
+          <div class="flex items-center gap-3">
+            <span class="font-bold text-ink-700 dark:text-ink-300">
+              سؤال {{ toPersianDigits(currentIndex + 1) }} از {{ toPersianDigits(questions.length) }}
+            </span>
+            <span>دقت: {{ toPersianDigits(accuracyPercent) }}٪</span>
+          </div>
+
+          <button
+            v-if="mode !== 'word_hiding'"
+            type="button"
+            @click="appStore.quizAutoAdvance = !appStore.quizAutoAdvance"
+            class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-colors"
+            :class="appStore.quizAutoAdvance
+              ? 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+              : 'border-brand-500/40 bg-brand-500/10 text-brand-700 dark:text-brand-300'"
+            title="تغییر نحوه رفتن به سؤال بعدی پس از پاسخ"
+          >
+            {{ appStore.quizAutoAdvance ? 'عبور خودکار به بعدی' : 'عبور با تایید شما' }}
+          </button>
+        </div>
+
+        <div class="w-full bg-ink-200 dark:bg-ink-800 h-2 rounded-full overflow-hidden">
+          <div
+            class="bg-brand-500 h-full rounded-full transition-all duration-300"
+            :style="{ width: `${((currentIndex + 1) / questions.length) * 100}%` }"
+          ></div>
+        </div>
       </div>
 
       <!-- کامپوننت آزمون متناسب با Mode -->
-      <div class="mt-6" :key="currentQuestion.id">
+      <div class="mt-4" :key="currentQuestion.id">
         <QuizCloze
           v-if="mode === 'cloze'"
           :question="currentQuestion"
@@ -127,6 +147,45 @@
           @answered="handleAnswer"
         />
       </div>
+
+      <!-- نوار تایید و رفتن به سؤال بعدی پس از ثبت پاسخ -->
+      <transition name="fade">
+        <div
+          v-if="isQuestionAnswered && lastAnswerFeedback"
+          class="p-4 rounded-2xl border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          :class="lastAnswerFeedback.isCorrect
+            ? 'bg-emerald-500/10 border-emerald-500/30'
+            : 'bg-rose-500/10 border-rose-500/30'"
+        >
+          <div class="flex items-start gap-2.5 min-w-0">
+            <CheckCircle2 v-if="lastAnswerFeedback.isCorrect" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <XCircle v-else class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+            <div class="min-w-0 text-xs leading-relaxed">
+              <div
+                class="font-black text-sm"
+                :class="lastAnswerFeedback.isCorrect ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'"
+              >
+                {{ lastAnswerFeedback.isCorrect ? 'آفرین! پاسخ صحیح بود.' : 'پاسخ نادرست بود.' }}
+              </div>
+              <div v-if="!lastAnswerFeedback.isCorrect" class="text-ink-700 dark:text-ink-200 mt-0.5">
+                پاسخ درست: <strong class="font-bold">{{ lastAnswerFeedback.correctAnswer }}</strong>
+              </div>
+              <div v-if="appStore.quizAutoAdvance" class="text-[11px] text-ink-500 mt-0.5">
+                در حال انتقال خودکار به سؤال بعدی...
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            @click="advanceToNext"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-sm transition-all active:scale-95 flex items-center justify-center gap-1.5 shrink-0"
+          >
+            <span>{{ isLastQuestion ? 'پایان و مشاهده نتیجه' : 'سؤال بعدی' }}</span>
+            <ArrowLeft class="w-4 h-4" />
+          </button>
+        </div>
+      </transition>
     </template>
 
     <!-- در صورت نبود هیچ سوالی -->
@@ -153,9 +212,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { quizService } from '../services/QuizService';
+import { useAppStore } from '../stores/appStore';
 import { useMemorizeStore } from '../stores/memorizeStore';
 import { toPersianDigits } from '../utils/persianNormalizer';
 import type { QuizMode, QuizQuestion } from '../types/quiz';
@@ -167,18 +227,19 @@ import QuizTyping from '../components/memorize/QuizTyping.vue';
 import QuizGuessPoet from '../components/memorize/QuizGuessPoet.vue';
 import QuizGuessDevice from '../components/memorize/QuizGuessDevice.vue';
 import QuizWordHiding from '../components/memorize/QuizWordHiding.vue';
-import { Award } from 'lucide-vue-next';
+import { Award, ArrowLeft, CheckCircle2, XCircle } from 'lucide-vue-next';
 
 interface WrongAnswer {
   question: QuizQuestion;
   answer: string;
 }
 
-var QUESTION_COUNT = 10;
-var GRADE_CORRECT = 4;
-var GRADE_WRONG = 0;
+const QUESTION_COUNT = 10;
+const GRADE_CORRECT = 4;
+const GRADE_WRONG = 0;
 
 var route = useRoute();
+var appStore = useAppStore();
 var memorizeStore = useMemorizeStore();
 
 var mode = computed(function () {
@@ -204,9 +265,16 @@ var answeredCount = ref<number>(0);
 var isLoading = ref<boolean>(true);
 var isFinished = ref<boolean>(false);
 var isProcessing = ref<boolean>(false);
+var isQuestionAnswered = ref<boolean>(false);
+var lastAnswerFeedback = ref<{ isCorrect: boolean; answer: string; correctAnswer: string } | null>(null);
+var autoAdvanceTimer: number | null = null;
 var sessionToken = 0;
 
 onMounted(startQuiz);
+
+onBeforeUnmount(function () {
+  clearAutoAdvanceTimer();
+});
 
 watch(
   function () {
@@ -217,11 +285,21 @@ watch(
   }
 );
 
+function clearAutoAdvanceTimer() {
+  if (autoAdvanceTimer !== null) {
+    window.clearTimeout(autoAdvanceTimer);
+    autoAdvanceTimer = null;
+  }
+}
+
 async function startQuiz() {
+  clearAutoAdvanceTimer();
   var token = ++sessionToken;
   isLoading.value = true;
   isFinished.value = false;
   isProcessing.value = false;
+  isQuestionAnswered.value = false;
+  lastAnswerFeedback.value = null;
   currentIndex.value = 0;
   correctCount.value = 0;
   answeredCount.value = 0;
@@ -243,6 +321,10 @@ var currentQuestion = computed(function () {
   return questions.value[currentIndex.value] || null;
 });
 
+var isLastQuestion = computed(function () {
+  return currentIndex.value >= questions.value.length - 1;
+});
+
 var accuracyPercent = computed(function () {
   if (answeredCount.value === 0) return 0;
   return Math.min(100, Math.round((correctCount.value / answeredCount.value) * 100));
@@ -257,9 +339,22 @@ async function updateSchedule(question: QuizQuestion, isCorrect: boolean) {
   }
 }
 
-async function handleAnswer(payload: { isCorrect: boolean; answer: string }) {
+function advanceToNext() {
+  clearAutoAdvanceTimer();
+  isQuestionAnswered.value = false;
+  lastAnswerFeedback.value = null;
+
+  if (currentIndex.value < questions.value.length - 1) {
+    currentIndex.value++;
+  } else {
+    isFinished.value = true;
+    triggerConfetti();
+  }
+}
+
+async function handleAnswer(payload: { isCorrect: boolean; answer: string; immediate?: boolean }) {
   var question = currentQuestion.value;
-  if (!question || isFinished.value || isProcessing.value) return;
+  if (!question || isFinished.value || isProcessing.value || isQuestionAnswered.value) return;
 
   isProcessing.value = true;
   try {
@@ -272,11 +367,24 @@ async function handleAnswer(payload: { isCorrect: boolean; answer: string }) {
 
     await updateSchedule(question, payload.isCorrect);
 
-    if (currentIndex.value < questions.value.length - 1) {
-      currentIndex.value++;
-    } else {
-      isFinished.value = true;
-      triggerConfetti();
+    if (payload.immediate) {
+      advanceToNext();
+      return;
+    }
+
+    isQuestionAnswered.value = true;
+    lastAnswerFeedback.value = {
+      isCorrect: payload.isCorrect,
+      answer: payload.answer,
+      correctAnswer: question.answer
+    };
+
+    if (appStore.quizAutoAdvance) {
+      var delayMs = mode.value === 'typing' || mode.value === 'guess_device' || mode.value === 'reorder' ? 1800 : 1200;
+      clearAutoAdvanceTimer();
+      autoAdvanceTimer = window.setTimeout(function () {
+        advanceToNext();
+      }, delayMs);
     }
   } finally {
     isProcessing.value = false;

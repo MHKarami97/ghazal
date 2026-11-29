@@ -1,17 +1,17 @@
 <template>
-  <div v-if="recitations && recitations.length > 0" class="my-4 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-brand-500/10 to-paper-warm/70 dark:to-paper-surface border border-brand-500/30 shadow-xs transition-all">
+  <section v-if="recitations && recitations.length > 0" class="my-4 p-3.5 sm:p-4 rounded-2xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-2xs transition-all">
     <!-- ۱. حالت فشرده و کوچک نوار خوانش صوت (Collapsed) -->
-    <div v-if="isCollapsed" class="flex items-center justify-between gap-2.5 sm:gap-3">
+    <div v-if="isCollapsed" class="flex items-center justify-between gap-2">
       <div
-        class="flex items-center gap-2 sm:gap-2.5 min-w-0 cursor-pointer flex-1 group"
+        class="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1 group"
         @click="appStore.toggleSectionCollapsed('audioPlayer')"
       >
-        <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform">
+        <div class="w-8 h-8 rounded-xl bg-brand-500/15 text-brand-700 dark:text-brand-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
           <Headphones class="w-4 h-4" :class="{ 'animate-pulse': isPlaying }" />
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5">
-            <span class="text-xs font-bold text-ink-900 dark:text-ink-50 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
+            <span class="text-xs sm:text-sm font-bold text-ink-900 dark:text-ink-50 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
               <span class="hidden sm:inline">{{ activeAudioTab === 'commentary' ? 'شرح صوتی و تفسیر' : 'خوانش و دکلمه صوتی' }}</span>
               <span class="sm:hidden">{{ activeAudioTab === 'commentary' ? 'شرح صوتی' : 'خوانش صوتی' }}</span>
             </span>
@@ -25,7 +25,7 @@
             </span>
             <span
               v-if="isPlaying"
-              class="inline-flex items-center gap-1 text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-300 font-bold animate-pulse shrink-0"
+              class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-300 font-bold animate-pulse shrink-0"
             >
               پخش...
             </span>
@@ -54,11 +54,10 @@
         <button
           type="button"
           @click="appStore.toggleSectionCollapsed('audioPlayer')"
-          class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-ink-200/80 dark:border-paper-border bg-paper-light dark:bg-paper-dark hover:bg-brand-500/10 hover:border-brand-500/40 text-ink-700 dark:text-ink-200 hover:text-brand-600 transition-colors flex items-center gap-1 text-xs font-bold shadow-2xs"
+          class="w-8 h-8 rounded-xl border border-ink-200/80 dark:border-paper-border bg-paper-warm/60 dark:bg-paper-dark hover:bg-brand-500/10 hover:border-brand-500/40 text-ink-600 dark:text-ink-300 hover:text-brand-600 transition-colors flex items-center justify-center shrink-0"
           title="باز کردن پنل کامل خوانش صوت"
         >
-          <span class="hidden sm:inline text-[11px]">باز کردن</span>
-          <ChevronDown class="w-4 h-4 text-brand-600" />
+          <ChevronDown class="w-4 h-4" />
         </button>
       </div>
     </div>
@@ -66,14 +65,17 @@
     <!-- ۲. حالت کامل و گسترده نوار خوانش صوت (Expanded) -->
     <template v-else>
       <!-- سربرگ و سوئیچ خوانش / شرح صوتی -->
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-xs shrink-0">
+      <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-ink-200/60 dark:border-paper-border">
+        <div
+          class="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1 group"
+          @click="appStore.toggleSectionCollapsed('audioPlayer')"
+        >
+          <div class="w-8 h-8 rounded-xl bg-brand-500/15 text-brand-700 dark:text-brand-300 flex items-center justify-center shrink-0">
             <Headphones class="w-4 h-4" :class="{ 'animate-pulse': isPlaying }" />
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="text-xs font-bold text-ink-900 dark:text-ink-50 truncate">
+              <span class="text-xs sm:text-sm font-bold text-ink-900 dark:text-ink-50 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
                 <span class="hidden sm:inline">{{ activeAudioTab === 'commentary' ? 'شرح صوتی و تفسیر' : 'خوانش و دکلمه صوتی' }}</span>
                 <span class="sm:hidden">{{ activeAudioTab === 'commentary' ? 'شرح صوتی' : 'خوانش صوتی' }}</span>
               </span>
@@ -96,7 +98,7 @@
           <!-- تب تغییر بین خوانش‌ها و شرح‌های صوتی (فقط اگر هر دو نوع وجود داشتند) -->
           <div
             v-if="commentaryRecitations.length > 0 && normalRecitations.length > 0"
-            class="flex items-center p-0.5 rounded-xl bg-paper-light/80 dark:bg-paper-dark border border-ink-200/70 dark:border-paper-border text-[11px]"
+            class="flex items-center p-0.5 rounded-xl bg-paper-warm/70 dark:bg-paper-dark border border-ink-200/70 dark:border-paper-border text-[11px]"
           >
             <button
               type="button"
@@ -122,7 +124,7 @@
           <button
             type="button"
             @click="appStore.toggleSectionCollapsed('audioPlayer')"
-            class="p-1.5 rounded-xl border border-ink-200/80 dark:border-paper-border bg-paper-light/90 dark:bg-paper-dark hover:bg-brand-500/10 hover:border-brand-500/40 text-ink-600 dark:text-ink-300 hover:text-brand-600 transition-colors shadow-2xs shrink-0"
+            class="w-8 h-8 rounded-xl border border-ink-200/80 dark:border-paper-border bg-paper-warm/60 dark:bg-paper-dark hover:bg-brand-500/10 hover:border-brand-500/40 text-ink-600 dark:text-ink-300 hover:text-brand-600 transition-colors flex items-center justify-center shrink-0"
             title="بستن و کوچک کردن نوار خوانش صوت"
           >
             <ChevronUp class="w-4 h-4" />
@@ -336,7 +338,7 @@
       @ended="onAudioEnded"
       @error="onAudioError"
     ></audio>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">

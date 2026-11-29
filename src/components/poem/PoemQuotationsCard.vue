@@ -1,29 +1,32 @@
 <template>
   <section
     v-if="quotations.length > 0"
-    class="mt-10 pt-8 border-t border-ink-200/80 dark:border-paper-border space-y-4"
+    class="mt-5 sm:mt-6 p-3.5 sm:p-5 rounded-2xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-2xs space-y-4"
   >
-    <div class="flex items-center justify-between gap-2">
+    <div
+      class="flex items-center justify-between gap-2"
+      :class="!isCollapsed ? 'pb-3 border-b border-ink-200/60 dark:border-paper-border' : ''"
+    >
       <button
         type="button"
         @click="appStore.toggleSectionCollapsed('quotations')"
         :aria-expanded="!isCollapsed"
-        class="flex items-center gap-2 text-right group min-w-0 flex-1"
+        class="flex items-center gap-2.5 text-right group min-w-0 flex-1"
       >
         <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
           <Quote class="w-4 h-4" />
         </div>
         <div class="min-w-0">
-          <h3 class="font-bold text-sm sm:text-base text-ink-900 dark:text-ink-50 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+          <h3 class="font-bold text-xs sm:text-sm text-ink-900 dark:text-ink-50 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
             نقل‌قول‌ها، استقبال‌ها و تضمین‌ها
           </h3>
-          <p class="text-[11px] text-ink-500 truncate">
+          <p class="text-[11px] text-ink-500 truncate mt-0.5">
             اشعار مرتبطی که ابیاتی از این سروده را تضمین یا از آن استقبال کرده‌اند
           </p>
         </div>
       </button>
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
           {{ toPersianDigits(quotations.length) }} مورد
         </span>
         <button
@@ -31,7 +34,7 @@
           @click="appStore.toggleSectionCollapsed('quotations')"
           :aria-expanded="!isCollapsed"
           :title="isCollapsed ? 'باز کردن بخش نقل‌قول‌ها' : 'بستن بخش نقل‌قول‌ها'"
-          class="p-1.5 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-light dark:bg-paper-surface hover:bg-paper-warm dark:hover:bg-paper-dark text-ink-600 dark:text-ink-300 transition-colors"
+          class="w-8 h-8 rounded-xl border border-ink-200/80 dark:border-paper-border bg-paper-warm/60 dark:bg-paper-dark hover:bg-brand-500/10 hover:border-brand-500/40 text-ink-600 dark:text-ink-300 hover:text-brand-600 transition-colors flex items-center justify-center shrink-0"
         >
           <ChevronDown v-if="isCollapsed" class="w-4 h-4" />
           <ChevronUp v-else class="w-4 h-4" />
@@ -43,7 +46,7 @@
       <div
         v-for="(q, idx) in quotations"
         :key="q.id || idx"
-        class="p-4 rounded-2xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border hover:border-brand-500/40 transition-all space-y-2.5 shadow-2xs"
+        class="p-3.5 sm:p-4 rounded-2xl bg-paper-warm/50 dark:bg-paper-dark/60 border border-ink-200/70 dark:border-paper-border hover:border-brand-500/40 transition-all space-y-2.5 min-w-0"
       >
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex flex-wrap items-center gap-2 min-w-0">

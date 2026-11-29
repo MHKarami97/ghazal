@@ -210,6 +210,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { collectionService } from '../services/CollectionService';
+import { useDialogStore } from '../stores/dialogStore';
 import type { UserCollection } from '../types/user';
 import { toPersianDigits } from '../utils/persianNormalizer';
 import LoadingState from '../components/common/LoadingState.vue';
@@ -222,6 +223,7 @@ import {
   X
 } from 'lucide-vue-next';
 
+var dialogStore = useDialogStore();
 var isLoading = ref<boolean>(true);
 var collections = ref<UserCollection[]>([]);
 var activeCollectionId = ref<number | undefined>(undefined);
@@ -263,10 +265,18 @@ async function submitCreateCollection() {
 }
 
 async function onDeleteCollection(colId: number) {
-  if (confirm('آیا از حذف این مجموعه اطمینان دارید؟')) {
+  var confirmed = await dialogStore.confirm({
+    title: 'حذف مجموعه شخصی',
+    message: 'آیا از حذف این مجموعه اطمینان دارید؟',
+    confirmText: 'حذف مجموعه',
+    cancelText: 'انصراف',
+    variant: 'danger'
+  });
+  if (confirmed) {
     await collectionService.deleteCollection(colId);
     activeCollectionId.value = undefined;
     await loadCollections(false);
+    dialogStore.notify('مجموعه شخصی حذف شد.', 'info');
   }
 }
 

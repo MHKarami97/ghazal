@@ -1,26 +1,92 @@
 <template>
-  <div class="max-w-3xl mx-auto space-y-8 pb-16">
+  <div class="max-w-3xl mx-auto space-y-6 pb-16">
     <div>
       <h2 class="text-2xl font-black text-ink-900 dark:text-ink-50">
         تنظیمات و مدیریت داده‌ها
       </h2>
       <p class="text-xs text-ink-500 mt-1">
-        مدیریت حافظه، بسته‌های آفلاین، نسخه داده‌ها، پشتیبان‌گیری و تم
+        مدیریت ظاهر، مطالعه، آزمون، بسته‌های آفلاین و پشتیبان‌گیری
       </p>
     </div>
 
-    <!-- بخش ۱: تنظیمات مطالعه، قلم شعر و واژه‌نامه -->
-    <div class="p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-5">
-      <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
-        <Type class="w-5 h-5 text-brand-600" />
-        <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
-          تنظیمات مطالعه و نمایش شعر
-        </h3>
+    <!-- نوار تب‌بندی تنظیمات -->
+    <div
+      class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-paper-warm/80 dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      role="tablist"
+      aria-label="بخش‌های تنظیمات"
+    >
+      <button
+        v-for="tab in tabs"
+        :key="tab.id"
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === tab.id"
+        @click="activeTab = tab.id"
+        class="flex-1 min-w-max flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap"
+        :class="activeTab === tab.id
+          ? 'bg-brand-600 text-white shadow-xs'
+          : 'text-ink-600 dark:text-ink-300 hover:bg-paper-light dark:hover:bg-paper-dark'"
+      >
+        <component :is="tab.icon" class="w-4 h-4 shrink-0" />
+        <span>{{ tab.label }}</span>
+      </button>
+    </div>
+
+    <!-- تب ۱: ظاهر و قلم -->
+    <div v-show="activeTab === 'appearance'" class="space-y-5">
+      <!-- تم برنامه -->
+      <div class="p-5 sm:p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
+        <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
+          <Palette class="w-5 h-5 text-brand-600" />
+          <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
+            پوسته و رنگ برنامه
+          </h3>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div>
+            <span class="font-bold text-ink-800 dark:text-ink-200 block">حالت نمایش (تم):</span>
+            <span class="text-[11px] text-ink-500">انتخاب تم روشن، تاریک یا هماهنگ با تنظیمات دستگاه</span>
+          </div>
+          <div class="flex bg-ink-200/60 dark:bg-paper-dark p-1 rounded-xl self-start sm:self-auto">
+            <button
+              type="button"
+              @click="appStore.applyTheme('light')"
+              class="px-3.5 py-1.5 rounded-lg font-bold transition-all"
+              :class="appStore.theme === 'light' ? 'bg-paper-light shadow-xs text-amber-600' : 'text-ink-600 dark:text-ink-400'"
+            >
+              روشن
+            </button>
+            <button
+              type="button"
+              @click="appStore.applyTheme('dark')"
+              class="px-3.5 py-1.5 rounded-lg font-bold transition-all"
+              :class="appStore.theme === 'dark' ? 'bg-paper-surface shadow-xs text-blue-400' : 'text-ink-600 dark:text-ink-400'"
+            >
+              تاریک
+            </button>
+            <button
+              type="button"
+              @click="appStore.applyTheme('system')"
+              class="px-3.5 py-1.5 rounded-lg font-bold transition-all"
+              :class="appStore.theme === 'system' ? 'bg-paper-light dark:bg-paper-surface shadow-xs text-ink-900 dark:text-ink-100' : 'text-ink-600 dark:text-ink-400'"
+            >
+              خودکار
+            </button>
+          </div>
+        </div>
       </div>
 
-      <!-- انتخاب فونت اختصاصی ابیات -->
-      <div class="space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- فونت و اندازه متن شعر -->
+      <div class="p-5 sm:p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-5">
+        <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
+          <Type class="w-5 h-5 text-brand-600" />
+          <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
+            قلم و اندازه متن اشعار
+          </h3>
+        </div>
+
+        <div class="space-y-2.5">
           <div>
             <span class="font-bold text-xs text-ink-800 dark:text-ink-200 block">
               فونت متن اشعار:
@@ -29,628 +95,645 @@
               این قلم تنها برای متن اشعار (صفحه شعر، فال و شعر روز) به‌کار می‌رود و ظاهر کلی برنامه تغییر نمی‌کند.
             </span>
           </div>
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          <button
-            v-for="font in POEM_FONTS"
-            :key="font.id"
-            type="button"
-            @click="appStore.poemFont = font.id"
-            class="p-3.5 rounded-2xl border text-right transition-all flex flex-col justify-between gap-2"
-            :class="appStore.poemFont === font.id
-              ? 'border-brand-600 bg-brand-500/10 ring-1 ring-brand-500/30 shadow-2xs'
-              : 'border-ink-200/80 dark:border-paper-border bg-paper-warm/50 dark:bg-paper-dark/60 hover:border-brand-500/40'"
-          >
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-xs text-ink-900 dark:text-ink-50">{{ font.label }}</span>
-                <span
-                  v-if="appStore.poemFont === font.id"
-                  class="text-[10px] px-1.5 py-0.5 rounded-md bg-brand-600 text-white font-bold"
-                >
-                  فعال
-                </span>
-              </div>
-              <p class="text-[10px] text-ink-500 mt-0.5 leading-relaxed">
-                {{ font.description }}
-              </p>
-            </div>
-            <div
-              class="pt-2 border-t border-ink-200/50 dark:border-paper-border/60 text-sm text-ink-800 dark:text-ink-100 leading-relaxed truncate"
-              :style="{ fontFamily: font.cssFamily }"
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <button
+              v-for="font in POEM_FONTS"
+              :key="font.id"
+              type="button"
+              @click="appStore.poemFont = font.id"
+              class="p-3.5 rounded-2xl border text-right transition-all flex flex-col justify-between gap-2"
+              :class="appStore.poemFont === font.id
+                ? 'border-brand-600 bg-brand-500/10 ring-1 ring-brand-500/30 shadow-2xs'
+                : 'border-ink-200/80 dark:border-paper-border bg-paper-warm/50 dark:bg-paper-dark/60 hover:border-brand-500/40'"
             >
-              شب تاریک و بیم موج و گردابی چنین هایل
-            </div>
-          </button>
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-xs text-ink-900 dark:text-ink-50">{{ font.label }}</span>
+                  <span
+                    v-if="appStore.poemFont === font.id"
+                    class="text-[10px] px-1.5 py-0.5 rounded-md bg-brand-600 text-white font-bold"
+                  >
+                    فعال
+                  </span>
+                </div>
+                <p class="text-[10px] text-ink-500 mt-0.5 leading-relaxed">
+                  {{ font.description }}
+                </p>
+              </div>
+              <div
+                class="pt-2 border-t border-ink-200/50 dark:border-paper-border/60 text-sm text-ink-800 dark:text-ink-100 leading-relaxed truncate"
+                :style="{ fontFamily: font.cssFamily }"
+              >
+                شب تاریک و بیم موج و گردابی چنین هایل
+              </div>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <!-- اندازه قلم شعر -->
-      <div class="flex items-center justify-between gap-3 pt-3 border-t border-ink-200/60 dark:border-paper-border text-xs">
-        <div>
-          <span class="font-bold text-ink-800 dark:text-ink-200 block">اندازه قلم ابیات:</span>
-          <span class="text-[11px] text-ink-500">تنظیم بزرگی متن اشعار ({{ toPersianDigits(appStore.fontSize) }} پیکسل)</span>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            @click="appStore.fontSize = Math.max(16, appStore.fontSize - 1)"
-            class="w-8 h-8 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-warm/70 dark:bg-paper-dark hover:border-brand-500/50 font-bold text-sm text-ink-800 dark:text-ink-100 transition-colors"
-            title="کوچک‌تر کردن قلم"
-          >
-            -
-          </button>
-          <span class="min-w-[3rem] text-center font-bold text-ink-900 dark:text-ink-50">
-            {{ toPersianDigits(appStore.fontSize) }}
-          </span>
-          <button
-            type="button"
-            @click="appStore.fontSize = Math.min(32, appStore.fontSize + 1)"
-            class="w-8 h-8 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-warm/70 dark:bg-paper-dark hover:border-brand-500/50 font-bold text-sm text-ink-800 dark:text-ink-100 transition-colors"
-            title="بزرگ‌تر کردن قلم"
-          >
-            +
-          </button>
-        </div>
-      </div>
-
-      <!-- کلیک روی کلمه -->
-      <div class="flex items-center justify-between gap-3 pt-3 border-t border-ink-200/60 dark:border-paper-border text-xs">
-        <div class="min-w-0">
-          <span class="font-bold text-ink-800 dark:text-ink-200 block">
-            پنجره معنی و جست‌وجو با کلیک روی کلمات
-          </span>
-          <span class="text-[11px] text-ink-500 block mt-0.5 leading-relaxed">
-            با کلیک روی هر واژه در شعر، معنی لغت‌نامه، جست‌وجو در گوگل و واژه‌یاب باز می‌شود.
-          </span>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          :aria-checked="appStore.wordClickEnabled"
-          @click="appStore.wordClickEnabled = !appStore.wordClickEnabled"
-          class="px-3.5 py-1.5 rounded-xl font-bold transition-all shrink-0 border"
-          :class="appStore.wordClickEnabled
-            ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
-            : 'bg-paper-warm dark:bg-paper-dark border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
-        >
-          {{ appStore.wordClickEnabled ? 'فعال ✓' : 'غیرفعال' }}
-        </button>
-      </div>
-
-      <!-- نمایش ابجد -->
-      <div class="flex items-center justify-between gap-3 pt-3 border-t border-ink-200/60 dark:border-paper-border text-xs">
-        <div class="min-w-0">
-          <span class="font-bold text-ink-800 dark:text-ink-200 flex items-center gap-1.5">
-            <Calculator class="w-3.5 h-3.5 text-amber-600" />
-            <span>نمایش محاسبه ابجد شعر و ابیات</span>
-          </span>
-          <span class="text-[11px] text-ink-500 block mt-0.5 leading-relaxed">
-            نمایش خودکار حساب ابجد کبیر و صغیر برای کل شعر و هر بیت در صفحه مطالعه
-          </span>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          :aria-checked="appStore.showAbjad"
-          @click="appStore.showAbjad = !appStore.showAbjad"
-          class="px-3.5 py-1.5 rounded-xl font-bold transition-all shrink-0 border"
-          :class="appStore.showAbjad
-            ? 'bg-amber-600 border-amber-600 text-white shadow-2xs'
-            : 'bg-paper-warm dark:bg-paper-dark border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
-        >
-          {{ appStore.showAbjad ? 'فعال ✓' : 'غیرفعال' }}
-        </button>
-      </div>
-
-      <!-- نمایش بخش پخش صوت و دکلمه -->
-      <div class="flex items-center justify-between gap-3 pt-3 border-t border-ink-200/60 dark:border-paper-border text-xs">
-        <div class="min-w-0">
-          <span class="font-bold text-ink-800 dark:text-ink-200 flex items-center gap-1.5">
-            <Headphones class="w-3.5 h-3.5 text-brand-600" />
-            <span>نمایش نوار پخش صوت و دکلمه در بالای شعر</span>
-          </span>
-          <span class="text-[11px] text-ink-500 block mt-0.5 leading-relaxed">
-            امکان شنیدن خوانش‌های صوتی و همگام‌سازی کلمه به کلمه متن با صدا
-          </span>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          :aria-checked="appStore.showAudioPlayer"
-          @click="appStore.showAudioPlayer = !appStore.showAudioPlayer"
-          class="px-3.5 py-1.5 rounded-xl font-bold transition-all shrink-0 border"
-          :class="appStore.showAudioPlayer
-            ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
-            : 'bg-paper-warm dark:bg-paper-dark border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
-        >
-          {{ appStore.showAudioPlayer ? 'فعال ✓' : 'غیرفعال' }}
-        </button>
-      </div>
-
-      <!-- نمایش نوار دسترسی و اقدام‌های سریع بیت -->
-      <div class="flex items-center justify-between gap-3 pt-3 border-t border-ink-200/60 dark:border-paper-border text-xs">
-        <div class="min-w-0">
-          <span class="font-bold text-ink-800 dark:text-ink-200 flex items-center gap-1.5">
-            <Zap class="w-3.5 h-3.5 text-brand-600" />
-            <span>نوار اقدام‌های سریع هر بیت</span>
-          </span>
-          <span class="text-[11px] text-ink-500 block mt-0.5 leading-relaxed">
-            ابزار شناور پخش، نشانک، جعبه حفظ و اشتراک‌گذاری در کنار ابیات (در موبایل با نگه‌داشتن انگشت روی بیت ظاهر می‌شود)
-          </span>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          :aria-checked="appStore.showCoupletQuickActions"
-          @click="appStore.showCoupletQuickActions = !appStore.showCoupletQuickActions"
-          class="px-3.5 py-1.5 rounded-xl font-bold transition-all shrink-0 border"
-          :class="appStore.showCoupletQuickActions
-            ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
-            : 'bg-paper-warm dark:bg-paper-dark border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
-        >
-          {{ appStore.showCoupletQuickActions ? 'فعال ✓' : 'غیرفعال' }}
-        </button>
-      </div>
-
-      <!-- وضعیت باز یا بسته بودن بخش‌های صفحه شعر و منوی تحلیل -->
-      <div class="pt-4 border-t border-ink-200/60 dark:border-paper-border space-y-3 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- اندازه قلم شعر -->
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-ink-200/60 dark:border-paper-border text-xs">
           <div>
-            <span class="font-bold text-ink-800 dark:text-ink-200 flex items-center gap-1.5">
-              <LayoutList class="w-3.5 h-3.5 text-brand-600" />
-              <span>مدیریت باز و بسته بودن بخش‌های صفحه شعر</span>
-            </span>
-            <span class="text-[11px] text-ink-500 block mt-0.5 leading-relaxed">
-              تعیین کنید کدام بخش‌ها در صفحه شعر و منوی تحلیل به‌صورت پیش‌فرض باز یا جمع‌شده (بسته) باشند تا صفحه خلوت‌تر بماند.
-            </span>
+            <span class="font-bold text-ink-800 dark:text-ink-200 block">اندازه قلم ابیات:</span>
+            <span class="text-[11px] text-ink-500">تنظیم بزرگی متن اشعار ({{ toPersianDigits(appStore.fontSize) }} پیکسل)</span>
           </div>
-
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              @click="appStore.setAllSectionsCollapsed(false)"
-              class="px-2.5 py-1 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-warm/70 dark:bg-paper-dark hover:border-brand-500 text-[11px] font-bold text-ink-700 dark:text-ink-200 transition-colors"
+              @click="appStore.fontSize = Math.max(16, appStore.fontSize - 1)"
+              class="w-8 h-8 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-warm/70 dark:bg-paper-dark hover:border-brand-500/50 font-bold text-sm text-ink-800 dark:text-ink-100 transition-colors"
+              title="کوچک‌تر کردن قلم"
             >
-              باز کردن همه
+              -
             </button>
+            <span class="min-w-[3rem] text-center font-bold text-ink-900 dark:text-ink-50">
+              {{ toPersianDigits(appStore.fontSize) }}
+            </span>
             <button
               type="button"
-              @click="appStore.setAllSectionsCollapsed(true)"
-              class="px-2.5 py-1 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-warm/70 dark:bg-paper-dark hover:border-brand-500 text-[11px] font-bold text-ink-700 dark:text-ink-200 transition-colors"
+              @click="appStore.fontSize = Math.min(32, appStore.fontSize + 1)"
+              class="w-8 h-8 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-warm/70 dark:bg-paper-dark hover:border-brand-500/50 font-bold text-sm text-ink-800 dark:text-ink-100 transition-colors"
+              title="بزرگ‌تر کردن قلم"
             >
-              بستن همه
+              +
             </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div class="p-3 rounded-2xl bg-paper-warm/50 dark:bg-paper-dark/60 border border-ink-200/60 dark:border-paper-border space-y-2">
-            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-ink-200/50 dark:border-paper-border">
-              <span class="font-bold text-[11px] text-ink-700 dark:text-ink-300">بخش‌های پایین صفحه شعر</span>
-              <div class="flex items-center gap-1.5 text-[10px]">
-                <button
-                  type="button"
-                  @click="appStore.setAllSectionsCollapsed(false, 'poem')"
-                  class="text-brand-600 dark:text-brand-400 hover:underline font-bold"
-                >
-                  باز همه
-                </button>
-                <span class="text-ink-300">·</span>
-                <button
-                  type="button"
-                  @click="appStore.setAllSectionsCollapsed(true, 'poem')"
-                  class="text-ink-500 hover:text-ink-800 dark:hover:text-ink-200 hover:underline font-bold"
-                >
-                  بسته همه
-                </button>
-              </div>
-            </div>
-
-            <div
-              v-for="sec in poemCollapsibleSections"
-              :key="sec.key"
-              class="flex items-center justify-between gap-2 py-1"
-            >
-              <span class="text-ink-800 dark:text-ink-200 font-medium truncate">
-                {{ sec.label }}
-              </span>
-              <button
-                type="button"
-                role="switch"
-                :aria-checked="!appStore.isSectionCollapsed(sec.key)"
-                @click="appStore.toggleSectionCollapsed(sec.key)"
-                class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all shrink-0 border"
-                :class="!appStore.isSectionCollapsed(sec.key)
-                  ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
-                  : 'bg-paper-light dark:bg-paper-surface border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
-              >
-                {{ appStore.isSectionCollapsed(sec.key) ? 'بسته' : 'باز ✓' }}
-              </button>
-            </div>
-          </div>
-
-          <div class="p-3 rounded-2xl bg-paper-warm/50 dark:bg-paper-dark/60 border border-ink-200/60 dark:border-paper-border space-y-2">
-            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-ink-200/50 dark:border-paper-border">
-              <span class="font-bold text-[11px] text-ink-700 dark:text-ink-300">بخش‌های منوی تحلیل و جزئیات شعر</span>
-              <div class="flex items-center gap-1.5 text-[10px]">
-                <button
-                  type="button"
-                  @click="appStore.setAllSectionsCollapsed(false, 'panel')"
-                  class="text-brand-600 dark:text-brand-400 hover:underline font-bold"
-                >
-                  باز همه
-                </button>
-                <span class="text-ink-300">·</span>
-                <button
-                  type="button"
-                  @click="appStore.setAllSectionsCollapsed(true, 'panel')"
-                  class="text-ink-500 hover:text-ink-800 dark:hover:text-ink-200 hover:underline font-bold"
-                >
-                  بسته همه
-                </button>
-              </div>
-            </div>
-
-            <div
-              v-for="sec in panelCollapsibleSections"
-              :key="sec.key"
-              class="flex items-center justify-between gap-2 py-1"
-            >
-              <span class="text-ink-800 dark:text-ink-200 font-medium truncate">
-                {{ sec.label }}
-              </span>
-              <button
-                type="button"
-                role="switch"
-                :aria-checked="!appStore.isSectionCollapsed(sec.key)"
-                @click="appStore.toggleSectionCollapsed(sec.key)"
-                class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all shrink-0 border"
-                :class="!appStore.isSectionCollapsed(sec.key)
-                  ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
-                  : 'bg-paper-light dark:bg-paper-surface border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
-              >
-                {{ appStore.isSectionCollapsed(sec.key) ? 'بسته' : 'باز ✓' }}
-              </button>
-            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- بخش ۲: مدیریت بسته‌های آفلاین نصب‌شده -->
-    <div class="p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
-      <div class="flex items-center justify-between pb-3 border-b border-ink-200/60 dark:border-paper-border">
-        <div class="flex items-center gap-2">
-          <HardDrive class="w-5 h-5 text-brand-600" />
+    <!-- تب ۲: صفحه شعر و آزمون -->
+    <div v-show="activeTab === 'reading'" class="space-y-5">
+      <!-- تنظیمات آزمون و مرور -->
+      <div class="p-5 sm:p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
+        <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
+          <Brain class="w-5 h-5 text-brand-600" />
           <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
-            بسته‌های داده محلی ({{ toPersianDigits(displayPackages.length) }})
+            تنظیمات آزمون‌ها و یادآوری
           </h3>
         </div>
 
-        <!-- دانلود بسته پایه -->
-        <DownloadButton
-          v-if="!dataStore.isBasePackageInstalled()"
-          variant="link"
-          package-id="base:meta"
-          idle-label="دانلود بسته پایه (آرایه‌ها و اشخاص)"
-          @start="downloadBasePackage"
-        />
+        <!-- رفتار رفتن به سوال بعدی در آزمون‌ها -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="min-w-0">
+            <span class="font-bold text-ink-800 dark:text-ink-200 block">
+              انتقال به سؤال بعدی پس از پاسخ در آزمون‌ها:
+            </span>
+            <span class="text-[11px] text-ink-500 block mt-0.5 leading-relaxed">
+              تعیین کنید پس از پاسخ به هر سؤال، با زدن دکمه تایید توسط شما به سؤال بعد برود یا به‌صورت خودکار منتقل شود.
+            </span>
+          </div>
+          <div class="flex bg-ink-200/60 dark:bg-paper-dark p-1 rounded-xl shrink-0 self-start sm:self-auto">
+            <button
+              type="button"
+              @click="appStore.quizAutoAdvance = false"
+              class="px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap"
+              :class="!appStore.quizAutoAdvance ? 'bg-paper-light dark:bg-paper-surface shadow-xs text-brand-600 dark:text-brand-400' : 'text-ink-600 dark:text-ink-400'"
+            >
+              با تایید کاربر
+            </button>
+            <button
+              type="button"
+              @click="appStore.quizAutoAdvance = true"
+              class="px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap"
+              :class="appStore.quizAutoAdvance ? 'bg-paper-light dark:bg-paper-surface shadow-xs text-amber-600 dark:text-amber-400' : 'text-ink-600 dark:text-ink-400'"
+            >
+              خودکار
+            </button>
+          </div>
+        </div>
+
+        <!-- اعلان روزانه -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs pt-3 border-t border-ink-200/60 dark:border-paper-border">
+          <div>
+            <span class="font-bold text-ink-800 dark:text-ink-200 flex items-center gap-1.5">
+              <Bell class="w-3.5 h-3.5 text-brand-600" />
+              <span>یادآور روزانه مرور ابیات:</span>
+            </span>
+            <span class="text-[11px] text-ink-500 block mt-0.5">
+              ارسال اعلان برای ابیاتی که سررسید مرور آنها فرا رسیده است
+            </span>
+          </div>
+          <button
+            type="button"
+            @click="toggleNotification"
+            class="self-start sm:self-auto px-4 py-1.5 rounded-xl border border-brand-500/40 text-brand-600 dark:text-brand-400 font-bold hover:bg-brand-50 dark:hover:bg-brand-950/20 transition-colors shrink-0"
+          >
+            {{ notificationService.hasPermission() ? 'مجوز داده شده ✓' : 'فعال‌سازی اعلان' }}
+          </button>
+        </div>
       </div>
 
-      <div v-if="displayPackages.length > 0" class="space-y-3">
-        <div
-          v-for="pkg in displayPackages"
-          :key="pkg.id"
-          class="p-4 rounded-2xl bg-paper-warm/70 dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border flex items-center justify-between gap-3"
-        >
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-sm text-ink-900 dark:text-ink-100">{{ pkg.title }}</span>
-              <span
-                v-if="isActive(pkg.id)"
-                class="text-[10px] px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-300 font-bold inline-flex items-center gap-1"
-              >
-                <InlineSpinner size="xs" />
-                در حال دانلود
+      <!-- امکانات صفحه مطالعه شعر -->
+      <div class="p-5 sm:p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
+        <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
+          <SlidersHorizontal class="w-5 h-5 text-brand-600" />
+          <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
+            امکانات و ابزارهای صفحه شعر
+          </h3>
+        </div>
+
+        <!-- کلیک روی کلمه -->
+        <div class="flex items-center justify-between gap-3 text-xs">
+          <div class="min-w-0">
+            <span class="font-bold text-ink-800 dark:text-ink-200 block">
+              پنجره معنی و جست‌وجو با کلیک روی کلمات
+            </span>
+            <span class="text-[11px] text-ink-500 block mt-0.5 leading-relaxed">
+              با کلیک روی هر واژه در شعر، معنی لغت‌نامه، جست‌وجو در گوگل و واژه‌یاب باز می‌شود.
+            </span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            :aria-checked="appStore.wordClickEnabled"
+            @click="appStore.wordClickEnabled = !appStore.wordClickEnabled"
+            class="px-3.5 py-1.5 rounded-xl font-bold transition-all shrink-0 border"
+            :class="appStore.wordClickEnabled
+              ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
+              : 'bg-paper-warm dark:bg-paper-dark border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
+          >
+            {{ appStore.wordClickEnabled ? 'فعال ✓' : 'غیرفعال' }}
+          </button>
+        </div>
+
+        <!-- نمایش ابجد -->
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-ink-200/60 dark:border-paper-border text-xs">
+          <div class="min-w-0">
+            <span class="font-bold text-ink-800 dark:text-ink-200 flex items-center gap-1.5">
+              <Calculator class="w-3.5 h-3.5 text-amber-600" />
+              <span>نمایش محاسبه ابجد شعر و ابیات</span>
+            </span>
+            <span class="text-[11px] text-ink-500 block mt-0.5 leading-relaxed">
+              نمایش خودکار حساب ابجد کبیر و صغیر برای کل شعر و هر بیت در صفحه مطالعه
+            </span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            :aria-checked="appStore.showAbjad"
+            @click="appStore.showAbjad = !appStore.showAbjad"
+            class="px-3.5 py-1.5 rounded-xl font-bold transition-all shrink-0 border"
+            :class="appStore.showAbjad
+              ? 'bg-amber-600 border-amber-600 text-white shadow-2xs'
+              : 'bg-paper-warm dark:bg-paper-dark border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
+          >
+            {{ appStore.showAbjad ? 'فعال ✓' : 'غیرفعال' }}
+          </button>
+        </div>
+
+        <!-- نمایش بخش پخش صوت و دکلمه -->
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-ink-200/60 dark:border-paper-border text-xs">
+          <div class="min-w-0">
+            <span class="font-bold text-ink-800 dark:text-ink-200 flex items-center gap-1.5">
+              <Headphones class="w-3.5 h-3.5 text-brand-600" />
+              <span>نمایش نوار پخش صوت و دکلمه در بالای شعر</span>
+            </span>
+            <span class="text-[11px] text-ink-500 block mt-0.5 leading-relaxed">
+              امکان شنیدن خوانش‌های صوتی و همگام‌سازی کلمه به کلمه متن با صدا
+            </span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            :aria-checked="appStore.showAudioPlayer"
+            @click="appStore.showAudioPlayer = !appStore.showAudioPlayer"
+            class="px-3.5 py-1.5 rounded-xl font-bold transition-all shrink-0 border"
+            :class="appStore.showAudioPlayer
+              ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
+              : 'bg-paper-warm dark:bg-paper-dark border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
+          >
+            {{ appStore.showAudioPlayer ? 'فعال ✓' : 'غیرفعال' }}
+          </button>
+        </div>
+
+        <!-- نمایش نوار دسترسی و اقدام‌های سریع بیت -->
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-ink-200/60 dark:border-paper-border text-xs">
+          <div class="min-w-0">
+            <span class="font-bold text-ink-800 dark:text-ink-200 flex items-center gap-1.5">
+              <Zap class="w-3.5 h-3.5 text-brand-600" />
+              <span>نوار اقدام‌های سریع هر بیت</span>
+            </span>
+            <span class="text-[11px] text-ink-500 block mt-0.5 leading-relaxed">
+              ابزار شناور پخش، نشانک، جعبه حفظ و اشتراک‌گذاری در کنار ابیات (در موبایل با نگه‌داشتن انگشت روی بیت ظاهر می‌شود)
+            </span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            :aria-checked="appStore.showCoupletQuickActions"
+            @click="appStore.showCoupletQuickActions = !appStore.showCoupletQuickActions"
+            class="px-3.5 py-1.5 rounded-xl font-bold transition-all shrink-0 border"
+            :class="appStore.showCoupletQuickActions
+              ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
+              : 'bg-paper-warm dark:bg-paper-dark border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
+          >
+            {{ appStore.showCoupletQuickActions ? 'فعال ✓' : 'غیرفعال' }}
+          </button>
+        </div>
+
+        <!-- وضعیت باز یا بسته بودن بخش‌های صفحه شعر و منوی تحلیل -->
+        <div class="pt-4 border-t border-ink-200/60 dark:border-paper-border space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-ink-800 dark:text-ink-200 flex items-center gap-1.5">
+                <LayoutList class="w-3.5 h-3.5 text-brand-600" />
+                <span>مدیریت باز و بسته بودن بخش‌های صفحه شعر</span>
               </span>
-              <span
-                v-else-if="isIncomplete(pkg)"
-                class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold"
-              >
-                دانلود ناقص
-              </span>
-              <span
-                v-else-if="pkg.status === 'update_available'"
-                class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold"
-              >
-                به‌روزرسانی موجود است
+              <span class="text-[11px] text-ink-500 block mt-0.5 leading-relaxed">
+                تعیین کنید کدام بخش‌ها در صفحه شعر و منوی تحلیل به‌صورت پیش‌فرض باز یا جمع‌شده (بسته) باشند تا صفحه خلوت‌تر بماند.
               </span>
             </div>
 
-            <div class="text-[11px] text-ink-400 mt-1 flex flex-wrap gap-x-3 gap-y-1">
-              <span>حجم: {{ formatBytes(packageBytes(pkg)) }}</span>
-              <span v-if="pkg.totalPoems">
-                تعداد اشعار: {{ toPersianDigits(packageCompleted(pkg)) }} از {{ toPersianDigits(pkg.totalPoems) }}
-              </span>
-              <span>SHA: {{ pkg.commitSha?.slice(0, 7) }}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                @click="appStore.setAllSectionsCollapsed(false)"
+                class="px-2.5 py-1 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-warm/70 dark:bg-paper-dark hover:border-brand-500 text-[11px] font-bold text-ink-700 dark:text-ink-200 transition-colors"
+              >
+                باز کردن همه
+              </button>
+              <button
+                type="button"
+                @click="appStore.setAllSectionsCollapsed(true)"
+                class="px-2.5 py-1 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-warm/70 dark:bg-paper-dark hover:border-brand-500 text-[11px] font-bold text-ink-700 dark:text-ink-200 transition-colors"
+              >
+                بستن همه
+              </button>
             </div>
+          </div>
 
-            <div
-              v-if="isActive(pkg.id) || isIncomplete(pkg)"
-              class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-ink-200 dark:bg-ink-800"
-              role="progressbar"
-              :aria-valuenow="packagePercent(pkg)"
-              aria-valuemin="0"
-              aria-valuemax="100"
-            >
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3 rounded-2xl bg-paper-warm/50 dark:bg-paper-dark/60 border border-ink-200/60 dark:border-paper-border space-y-2">
+              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-ink-200/50 dark:border-paper-border">
+                <span class="font-bold text-[11px] text-ink-700 dark:text-ink-300">بخش‌های صفحه شعر (بالا و پایین)</span>
+                <div class="flex items-center gap-1.5 text-[10px]">
+                  <button
+                    type="button"
+                    @click="appStore.setAllSectionsCollapsed(false, 'poem')"
+                    class="text-brand-600 dark:text-brand-400 hover:underline font-bold"
+                  >
+                    باز همه
+                  </button>
+                  <span class="text-ink-300">·</span>
+                  <button
+                    type="button"
+                    @click="appStore.setAllSectionsCollapsed(true, 'poem')"
+                    class="text-ink-500 hover:text-ink-800 dark:hover:text-ink-200 hover:underline font-bold"
+                  >
+                    بسته همه
+                  </button>
+                </div>
+              </div>
+
               <div
-                class="h-full rounded-full transition-all duration-300"
-                :class="isActive(pkg.id) ? 'bg-brand-500' : 'bg-rose-400'"
-                :style="{ width: packagePercent(pkg) + '%' }"
-              ></div>
+                v-for="sec in poemCollapsibleSections"
+                :key="sec.key"
+                class="flex items-center justify-between gap-2 py-1"
+              >
+                <span class="text-ink-800 dark:text-ink-200 font-medium truncate">
+                  {{ sec.label }}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  :aria-checked="!appStore.isSectionCollapsed(sec.key)"
+                  @click="appStore.toggleSectionCollapsed(sec.key)"
+                  class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all shrink-0 border"
+                  :class="!appStore.isSectionCollapsed(sec.key)
+                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
+                    : 'bg-paper-light dark:bg-paper-surface border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
+                >
+                  {{ appStore.isSectionCollapsed(sec.key) ? 'بسته' : 'باز ✓' }}
+                </button>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-paper-warm/50 dark:bg-paper-dark/60 border border-ink-200/60 dark:border-paper-border space-y-2">
+              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-ink-200/50 dark:border-paper-border">
+                <span class="font-bold text-[11px] text-ink-700 dark:text-ink-300">بخش‌های منوی تحلیل و جزئیات شعر</span>
+                <div class="flex items-center gap-1.5 text-[10px]">
+                  <button
+                    type="button"
+                    @click="appStore.setAllSectionsCollapsed(false, 'panel')"
+                    class="text-brand-600 dark:text-brand-400 hover:underline font-bold"
+                  >
+                    باز همه
+                  </button>
+                  <span class="text-ink-300">·</span>
+                  <button
+                    type="button"
+                    @click="appStore.setAllSectionsCollapsed(true, 'panel')"
+                    class="text-ink-500 hover:text-ink-800 dark:hover:text-ink-200 hover:underline font-bold"
+                  >
+                    بسته همه
+                  </button>
+                </div>
+              </div>
+
+              <div
+                v-for="sec in panelCollapsibleSections"
+                :key="sec.key"
+                class="flex items-center justify-between gap-2 py-1"
+              >
+                <span class="text-ink-800 dark:text-ink-200 font-medium truncate">
+                  {{ sec.label }}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  :aria-checked="!appStore.isSectionCollapsed(sec.key)"
+                  @click="appStore.toggleSectionCollapsed(sec.key)"
+                  class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all shrink-0 border"
+                  :class="!appStore.isSectionCollapsed(sec.key)
+                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
+                    : 'bg-paper-light dark:bg-paper-surface border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
+                >
+                  {{ appStore.isSectionCollapsed(sec.key) ? 'بسته' : 'باز ✓' }}
+                </button>
+              </div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
 
-          <div class="flex items-center gap-1 shrink-0">
-            <button
-              v-if="isActive(pkg.id)"
-              @click="dataStore.isDownloadPanelOpen = true"
-              class="px-3 py-1.5 rounded-xl border border-brand-500/40 text-brand-600 dark:text-brand-400 text-[11px] font-bold hover:bg-brand-50 dark:hover:bg-brand-950/20 transition-colors"
-            >
-              مشاهده وضعیت
-            </button>
-            <button
-              v-else-if="isIncomplete(pkg)"
-              @click="dataStore.resumePackage(pkg)"
-              class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold transition-colors"
-            >
-              ادامه دانلود
-            </button>
+    <!-- تب ۳: داده‌ها و پشتیبان -->
+    <div v-show="activeTab === 'data'" class="space-y-5">
+      <!-- بسته‌های آفلاین نصب‌شده -->
+      <div class="p-5 sm:p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
+          <div class="flex items-center gap-2">
+            <HardDrive class="w-5 h-5 text-brand-600" />
+            <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
+              بسته‌های داده محلی ({{ toPersianDigits(displayPackages.length) }})
+            </h3>
+          </div>
 
-            <button
-              @click="removePackage(pkg.id)"
-              :disabled="isActive(pkg.id)"
-              class="p-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              title="حذف بسته و آزادسازی حافظه"
-            >
-              <Trash2 class="w-4 h-4" />
-            </button>
+          <DownloadButton
+            v-if="!dataStore.isBasePackageInstalled()"
+            variant="link"
+            package-id="base:meta"
+            idle-label="دانلود بسته پایه (آرایه‌ها و اشخاص)"
+            @start="downloadBasePackage"
+          />
+        </div>
+
+        <div v-if="displayPackages.length > 0" class="space-y-3">
+          <div
+            v-for="pkg in displayPackages"
+            :key="pkg.id"
+            class="p-4 rounded-2xl bg-paper-warm/70 dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border flex items-center justify-between gap-3"
+          >
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-sm text-ink-900 dark:text-ink-100">{{ pkg.title }}</span>
+                <span
+                  v-if="isActive(pkg.id)"
+                  class="text-[10px] px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-300 font-bold inline-flex items-center gap-1"
+                >
+                  <InlineSpinner size="xs" />
+                  در حال دانلود
+                </span>
+                <span
+                  v-else-if="isIncomplete(pkg)"
+                  class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold"
+                >
+                  دانلود ناقص
+                </span>
+                <span
+                  v-else-if="pkg.status === 'update_available'"
+                  class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold"
+                >
+                  به‌روزرسانی موجود است
+                </span>
+              </div>
+
+              <div class="text-[11px] text-ink-400 mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                <span>حجم: {{ formatBytes(packageBytes(pkg)) }}</span>
+                <span v-if="pkg.totalPoems">
+                  تعداد اشعار: {{ toPersianDigits(packageCompleted(pkg)) }} از {{ toPersianDigits(pkg.totalPoems) }}
+                </span>
+                <span>SHA: {{ pkg.commitSha?.slice(0, 7) }}</span>
+              </div>
+
+              <div
+                v-if="isActive(pkg.id) || isIncomplete(pkg)"
+                class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-ink-200 dark:bg-ink-800"
+                role="progressbar"
+                :aria-valuenow="packagePercent(pkg)"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <div
+                  class="h-full rounded-full transition-all duration-300"
+                  :class="isActive(pkg.id) ? 'bg-brand-500' : 'bg-rose-400'"
+                  :style="{ width: packagePercent(pkg) + '%' }"
+                ></div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                v-if="isActive(pkg.id)"
+                @click="dataStore.isDownloadPanelOpen = true"
+                class="px-3 py-1.5 rounded-xl border border-brand-500/40 text-brand-600 dark:text-brand-400 text-[11px] font-bold hover:bg-brand-50 dark:hover:bg-brand-950/20 transition-colors"
+              >
+                مشاهده وضعیت
+              </button>
+              <button
+                v-else-if="isIncomplete(pkg)"
+                @click="dataStore.resumePackage(pkg)"
+                class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold transition-colors"
+              >
+                ادامه دانلود
+              </button>
+
+              <button
+                @click="removePackage(pkg.id)"
+                :disabled="isActive(pkg.id)"
+                class="p-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                title="حذف بسته و آزادسازی حافظه"
+              >
+                <Trash2 class="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div v-else class="text-center py-6 text-xs text-ink-400 italic">
-        هنوز هیچ بسته‌ای برای استفاده آفلاین دانلود نشده است.
-      </div>
-    </div>
-
-    <!-- بخش ۳: پشتیبان‌گیری و بازیابی داده‌های کاربر (JSON) -->
-    <div class="p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
-      <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
-        <ShieldCheck class="w-5 h-5 text-brand-600" />
-        <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
-          پشتیبان‌گیری و بازیابی داده‌های کاربر
-        </h3>
-      </div>
-
-      <p class="text-xs text-ink-500 leading-relaxed">
-        همه نشانک‌ها، یادداشت‌های شخصی و پیشرفت کارت‌های حفظ شعر شما تنها در همین دستگاه نگهداری می‌شوند. می‌توانید یک نسخه پشتیبان JSON دریافت کرده و در دستگاهی دیگر بازیابی کنید:
-      </p>
-
-      <div class="flex flex-wrap items-center gap-3 pt-2">
-        <!-- دکمه خروجی بکاپ -->
-        <button
-          @click="exportBackup"
-          class="py-2.5 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-xs flex items-center gap-2 transition-colors"
-        >
-          <Download class="w-4 h-4" />
-          دریافت فایل پشتیبان (Export JSON)
-        </button>
-
-        <!-- دکمه بارگذاری بکاپ -->
-        <label
-          class="py-2.5 px-5 rounded-xl border border-ink-200 dark:border-paper-border hover:bg-ink-100 dark:hover:bg-paper-dark text-ink-800 dark:text-ink-200 font-bold text-xs flex items-center gap-2 cursor-pointer transition-colors"
-        >
-          <Upload class="w-4 h-4" />
-          بازیابی فایل پشتیبان (Import JSON)
-          <input type="file" accept=".json" @change="handleFileImport" class="hidden" />
-        </label>
-      </div>
-
-      <!-- گزارش نتیجه بازیابی -->
-      <div
-        v-if="importResult"
-        class="p-4 rounded-2xl text-xs leading-relaxed border"
-        :class="importResult.success ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-800 dark:text-rose-200'"
-      >
-        <div class="font-bold mb-1">
-          {{ importResult.success ? 'بازیابی با موفقیت انجام شد:' : 'خطا در بازیابی:' }}
-        </div>
-        <div v-if="importResult.success">
-          تعداد {{ toPersianDigits(importResult.importedBookmarks) }} نشانک و {{ toPersianDigits(importResult.importedCards) }} کارت حفظ بازیابی شد.
-          <div v-if="importResult.missingPoemsCount > 0" class="mt-1 text-amber-600 dark:text-amber-400">
-            توجه: تعداد {{ toPersianDigits(importResult.missingPoemsCount) }} شعر مربوط به نشانک‌ها هنوز روی این دستگاه دانلود نشده است.
-          </div>
-        </div>
-        <div v-else>{{ importResult.errorMessage }}</div>
-      </div>
-    </div>
-
-    <!-- بخش ۴: تم و اعلان‌ها -->
-    <div class="p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
-      <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
-        <Bell class="w-5 h-5 text-brand-600" />
-        <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
-          شخصی‌سازی و اعلان‌ها
-        </h3>
-      </div>
-
-      <!-- تغییر تم -->
-      <div class="flex items-center justify-between text-xs">
-        <span class="font-bold text-ink-800 dark:text-ink-200">پوسته برنامه:</span>
-        <div class="flex bg-ink-200/60 dark:bg-paper-dark p-1 rounded-xl">
-          <button
-            @click="appStore.applyTheme('light')"
-            class="px-3 py-1.5 rounded-lg font-bold transition-all"
-            :class="appStore.theme === 'light' ? 'bg-paper-light shadow-xs text-amber-600' : 'text-ink-600 dark:text-ink-400'"
-          >
-            روشن
-          </button>
-          <button
-            @click="appStore.applyTheme('dark')"
-            class="px-3 py-1.5 rounded-lg font-bold transition-all"
-            :class="appStore.theme === 'dark' ? 'bg-paper-surface shadow-xs text-blue-400' : 'text-ink-600 dark:text-ink-400'"
-          >
-            تاریک
-          </button>
-          <button
-            @click="appStore.applyTheme('system')"
-            class="px-3 py-1.5 rounded-lg font-bold transition-all"
-            :class="appStore.theme === 'system' ? 'bg-paper-light dark:bg-paper-surface shadow-xs text-ink-900 dark:text-ink-100' : 'text-ink-600 dark:text-ink-400'"
-          >
-            خودکار
-          </button>
+        <div v-else class="text-center py-6 text-xs text-ink-400 italic">
+          هنوز هیچ بسته‌ای برای استفاده آفلاین دانلود نشده است.
         </div>
       </div>
 
-      <!-- اعلان روزانه -->
-      <div class="flex items-center justify-between text-xs pt-3 border-t border-ink-200/60 dark:border-paper-border">
-        <div>
-          <span class="font-bold text-ink-800 dark:text-ink-200 block">یادآور روزانه مرور ابیات:</span>
-          <span class="text-[11px] text-ink-500">ارسال اعلان برای ابیاتی که سررسید مرور آنها فرا رسیده است</span>
-        </div>
-        <button
-          @click="toggleNotification"
-          class="px-4 py-1.5 rounded-xl border border-brand-500/40 text-brand-600 dark:text-brand-400 font-bold hover:bg-brand-50 dark:hover:bg-brand-950/20 transition-colors"
-        >
-          {{ notificationService.hasPermission() ? 'مجوز داده شده ✓' : 'فعال‌سازی اعلان' }}
-        </button>
-      </div>
-    </div>
-
-    
-    <!-- بخش ۱: نسخه داده‌ها و وضعیت سازگاری -->
-    <div class="p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
-      <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
-        <Database class="w-5 h-5 text-brand-600" />
-        <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
-          اطلاعات نسخه و سازگاری داده‌ها
-        </h3>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div class="p-3.5 rounded-2xl bg-paper-warm/70 dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border">
-          <span class="text-ink-400 block mb-1">نسخه Commit پین‌شده برنامه:</span>
-          <code class="font-mono text-brand-700 dark:text-brand-300 font-bold break-all">
-            {{ dataStore.versionStatus?.appCommitSha || DATA_COMMIT_SHA }}
-          </code>
+      <!-- پشتیبان‌گیری و بازیابی داده‌های کاربر (JSON) -->
+      <div class="p-5 sm:p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
+        <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
+          <ShieldCheck class="w-5 h-5 text-brand-600" />
+          <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
+            پشتیبان‌گیری و بازیابی داده‌های کاربر
+          </h3>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-paper-warm/70 dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border">
-          <span class="text-ink-400 block mb-1">نسخه Schema مورد انتظار:</span>
-          <span class="font-bold text-ink-800 dark:text-ink-200">
-            نسخه {{ toPersianDigits(dataStore.versionStatus?.appSchemaVersion || 4) }} (ایندکس ابیات از ۰)
-          </span>
-        </div>
-      </div>
-
-      <!-- هشدار نسخه یا آپدیت موجود -->
-      <div
-        v-if="dataStore.versionStatus?.errorMessage"
-        class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs leading-relaxed"
-      >
-        {{ dataStore.versionStatus.errorMessage }}
-      </div>
-
-      <div
-        v-else-if="dataStore.versionStatus?.hasUpdates"
-        class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex items-center justify-between"
-      >
-        <span>برای {{ toPersianDigits(dataStore.versionStatus.outdatedPackagesCount) }} بسته نصب‌شده، نسخه جدیدتری موجود است.</span>
-      </div>
-
-      <!-- وضعیت ماندگاری حافظه مرورگر -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs">
-        <div>
-          <span class="font-bold text-ink-800 dark:text-ink-200 block">مجوز ذخیره‌سازی پایدار (Persistent Storage):</span>
-          <span class="text-[11px] text-ink-500">جلوگیری از پاک‌شدن خودکار داده‌های آفلاین توسط مرورگر در کمبود حافظه</span>
-        </div>
-        <button
-          @click="requestPersistence"
-          class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-xl border border-brand-500/40 text-brand-600 dark:text-brand-400 font-bold hover:bg-brand-50 dark:hover:bg-brand-950/20 transition-colors whitespace-nowrap"
-        >
-          {{ isPersisted ? 'فعال است ✓' : 'درخواست مجوز' }}
-        </button>
-      </div>
-    </div>
-
-    <!-- بخش درباره، توسعه‌دهنده و منابع -->
-    <div class="p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
-      <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
-        <Info class="w-5 h-5 text-brand-600" />
-        <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
-          درباره غزل و منابع داده‌ها
-        </h3>
-      </div>
-
-      <div class="space-y-3 text-xs leading-relaxed text-ink-700 dark:text-ink-300">
-        <p>
-          نرم‌افزار «غزل» یک پروژه متن‌باز، محلی و غیرانتفاعی جهت پاسداشت و ترویج ادبیات فاخر، اوزان عروضی و فرهنگ شعر پارسی است.
+        <p class="text-xs text-ink-500 leading-relaxed">
+          همه نشانک‌ها، یادداشت‌های شخصی و پیشرفت کارت‌های حفظ شعر شما تنها در همین دستگاه نگهداری می‌شوند. می‌توانید یک نسخه پشتیبان JSON دریافت کرده و در دستگاهی دیگر بازیابی کنید:
         </p>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          <!-- سایت و مرجع سازنده -->
-          <a
-            href="https://mhkarami97.ir"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="p-4 rounded-2xl bg-paper-warm/70 dark:bg-paper-dark/70 border border-ink-200/60 dark:border-paper-border hover:border-brand-500/50 hover:shadow-xs transition-all flex items-center justify-between group"
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button
+            @click="exportBackup"
+            class="py-2.5 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-xs flex items-center gap-2 transition-colors"
           >
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-brand-500/10 text-brand-600 flex items-center justify-center font-bold">
-                <Globe class="w-5 h-5" />
-              </div>
-              <div>
-                <span class="font-bold text-ink-900 dark:text-ink-100 group-hover:text-brand-600 transition-colors block">
-                  وب‌سایت و مرجع:
-                </span>
-                <span class="text-xs text-brand-600 font-mono dir-ltr inline-block">
-                  mhkarami97.ir
-                </span>
-              </div>
-            </div>
-            <ExternalLink class="w-4 h-4 text-ink-400 group-hover:text-brand-600 transition-colors" />
-          </a>
+            <Download class="w-4 h-4" />
+            دریافت فایل پشتیبان (Export JSON)
+          </button>
 
-          <!-- منبع دیتا: گنجور -->
-          <a
-            href="https://ganjoor.net"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="p-4 rounded-2xl bg-paper-warm/70 dark:bg-paper-dark/70 border border-ink-200/60 dark:border-paper-border hover:border-brand-500/50 hover:shadow-xs transition-all flex items-center justify-between group"
+          <label
+            class="py-2.5 px-5 rounded-xl border border-ink-200 dark:border-paper-border hover:bg-ink-100 dark:hover:bg-paper-dark text-ink-800 dark:text-ink-200 font-bold text-xs flex items-center gap-2 cursor-pointer transition-colors"
           >
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold">
-                <BookOpen class="w-5 h-5" />
-              </div>
-              <div>
-                <span class="font-bold text-ink-900 dark:text-ink-100 group-hover:text-brand-600 transition-colors block">
-                  منبع داده‌های شعر:
-                </span>
-                <span class="text-xs text-amber-700 dark:text-amber-400 font-mono dir-ltr inline-block">
-                  Ganjoor (ganjoor.net)
-                </span>
-              </div>
-            </div>
-            <ExternalLink class="w-4 h-4 text-ink-400 group-hover:text-brand-600 transition-colors" />
-          </a>
+            <Upload class="w-4 h-4" />
+            بازیابی فایل پشتیبان (Import JSON)
+            <input type="file" accept=".json" @change="handleFileImport" class="hidden" />
+          </label>
         </div>
 
-        <p class="text-[11px] text-ink-400 pt-2 border-t border-ink-200/40 dark:border-paper-border text-center">
-          کلیه متون و گنجینه اشعار برگرفته از پایگاه ارزشمند «گنجور» (Ganjoor) بوده و با سپاس بیکران از زحمات گردآورندگان آن، به صورت کاملاً آفلاین و محلی بازپردازش و ارائه شده است.
-        </p>
+        <div
+          v-if="importResult"
+          class="p-4 rounded-2xl text-xs leading-relaxed border"
+          :class="importResult.success ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-800 dark:text-rose-200'"
+        >
+          <div class="font-bold mb-1">
+            {{ importResult.success ? 'بازیابی با موفقیت انجام شد:' : 'خطا در بازیابی:' }}
+          </div>
+          <div v-if="importResult.success">
+            تعداد {{ toPersianDigits(importResult.importedBookmarks) }} نشانک و {{ toPersianDigits(importResult.importedCards) }} کارت حفظ بازیابی شد.
+            <div v-if="importResult.missingPoemsCount > 0" class="mt-1 text-amber-600 dark:text-amber-400">
+              توجه: تعداد {{ toPersianDigits(importResult.missingPoemsCount) }} شعر مربوط به نشانک‌ها هنوز روی این دستگاه دانلود نشده است.
+            </div>
+          </div>
+          <div v-else>{{ importResult.errorMessage }}</div>
+        </div>
+      </div>
+
+      <!-- نسخه داده‌ها و وضعیت سازگاری و حافظه پایدار -->
+      <div class="p-5 sm:p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
+        <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
+          <Database class="w-5 h-5 text-brand-600" />
+          <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
+            اطلاعات نسخه، سازگاری و حافظه مرورگر
+          </h3>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-2xl bg-paper-warm/70 dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border">
+            <span class="text-ink-400 block mb-1">نسخه Commit پین‌شده برنامه:</span>
+            <code class="font-mono text-brand-700 dark:text-brand-300 font-bold break-all">
+              {{ dataStore.versionStatus?.appCommitSha || DATA_COMMIT_SHA }}
+            </code>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-paper-warm/70 dark:bg-paper-dark border border-ink-200/60 dark:border-paper-border">
+            <span class="text-ink-400 block mb-1">نسخه Schema مورد انتظار:</span>
+            <span class="font-bold text-ink-800 dark:text-ink-200">
+              نسخه {{ toPersianDigits(dataStore.versionStatus?.appSchemaVersion || 4) }} (ایندکس ابیات از ۰)
+            </span>
+          </div>
+        </div>
+
+        <div
+          v-if="dataStore.versionStatus?.errorMessage"
+          class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs leading-relaxed"
+        >
+          {{ dataStore.versionStatus.errorMessage }}
+        </div>
+
+        <div
+          v-else-if="dataStore.versionStatus?.hasUpdates"
+          class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex items-center justify-between"
+        >
+          <span>برای {{ toPersianDigits(dataStore.versionStatus.outdatedPackagesCount) }} بسته نصب‌شده، نسخه جدیدتری موجود است.</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs">
+          <div>
+            <span class="font-bold text-ink-800 dark:text-ink-200 block">مجوز ذخیره‌سازی پایدار (Persistent Storage):</span>
+            <span class="text-[11px] text-ink-500">جلوگیری از پاک‌شدن خودکار داده‌های آفلاین توسط مرورگر در کمبود حافظه</span>
+          </div>
+          <button
+            @click="requestPersistence"
+            class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-xl border border-brand-500/40 text-brand-600 dark:text-brand-400 font-bold hover:bg-brand-50 dark:hover:bg-brand-950/20 transition-colors whitespace-nowrap"
+          >
+            {{ isPersisted ? 'فعال است ✓' : 'درخواست مجوز' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- تب ۴: درباره غزل -->
+    <div v-show="activeTab === 'about'" class="space-y-5">
+      <div class="p-5 sm:p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
+        <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
+          <Info class="w-5 h-5 text-brand-600" />
+          <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
+            درباره غزل و منابع داده‌ها
+          </h3>
+        </div>
+
+        <div class="space-y-3 text-xs leading-relaxed text-ink-700 dark:text-ink-300">
+          <p>
+            نرم‌افزار «غزل» یک پروژه متن‌باز، محلی و غیرانتفاعی جهت پاسداشت و ترویج ادبیات فاخر، اوزان عروضی و فرهنگ شعر پارسی است.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <a
+              href="https://mhkarami97.ir"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="p-4 rounded-2xl bg-paper-warm/70 dark:bg-paper-dark/70 border border-ink-200/60 dark:border-paper-border hover:border-brand-500/50 hover:shadow-xs transition-all flex items-center justify-between group"
+            >
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-brand-500/10 text-brand-600 flex items-center justify-center font-bold">
+                  <Globe class="w-5 h-5" />
+                </div>
+                <div>
+                  <span class="font-bold text-ink-900 dark:text-ink-100 group-hover:text-brand-600 transition-colors block">
+                    وب‌سایت و مرجع:
+                  </span>
+                  <span class="text-xs text-brand-600 font-mono dir-ltr inline-block">
+                    mhkarami97.ir
+                  </span>
+                </div>
+              </div>
+              <ExternalLink class="w-4 h-4 text-ink-400 group-hover:text-brand-600 transition-colors" />
+            </a>
+
+            <a
+              href="https://ganjoor.net"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="p-4 rounded-2xl bg-paper-warm/70 dark:bg-paper-dark/70 border border-ink-200/60 dark:border-paper-border hover:border-brand-500/50 hover:shadow-xs transition-all flex items-center justify-between group"
+            >
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold">
+                  <BookOpen class="w-5 h-5" />
+                </div>
+                <div>
+                  <span class="font-bold text-ink-900 dark:text-ink-100 group-hover:text-brand-600 transition-colors block">
+                    منبع داده‌های شعر:
+                  </span>
+                  <span class="text-xs text-amber-700 dark:text-amber-400 font-mono dir-ltr inline-block">
+                    Ganjoor (ganjoor.net)
+                  </span>
+                </div>
+              </div>
+              <ExternalLink class="w-4 h-4 text-ink-400 group-hover:text-brand-600 transition-colors" />
+            </a>
+          </div>
+
+          <p class="text-[11px] text-ink-400 pt-2 border-t border-ink-200/40 dark:border-paper-border text-center">
+            کلیه متون و گنجینه اشعار برگرفته از پایگاه ارزشمند «گنجور» (Ganjoor) بوده و با سپاس بیکران از زحمات گردآورندگان آن، به صورت کاملاً آفلاین و محلی بازپردازش و ارائه شده است.
+          </p>
+        </div>
       </div>
     </div>
   </div>
@@ -663,6 +746,7 @@ import DownloadButton from '../components/common/DownloadButton.vue';
 import { ref, computed, onMounted } from 'vue';
 import { useAppStore, COLLAPSIBLE_SECTIONS_META } from '../stores/appStore';
 import { useDataStore } from '../stores/dataStore';
+import { useDialogStore } from '../stores/dialogStore';
 import { useMemorizeStore } from '../stores/memorizeStore';
 import { toLocalDateString } from '../utils/dateUtils';
 import { db } from '../db/GhazalDB';
@@ -688,12 +772,27 @@ import {
   Calculator,
   LayoutList,
   Headphones,
-  Zap
+  Zap,
+  Palette,
+  SlidersHorizontal,
+  Brain
 } from 'lucide-vue-next';
+
+type SettingsTabId = 'appearance' | 'reading' | 'data' | 'about';
 
 var appStore = useAppStore();
 var dataStore = useDataStore();
+var dialogStore = useDialogStore();
 var memorizeStore = useMemorizeStore();
+
+var activeTab = ref<SettingsTabId>('appearance');
+
+var tabs: { id: SettingsTabId; label: string; icon: any }[] = [
+  { id: 'appearance', label: 'ظاهر و قلم', icon: Palette },
+  { id: 'reading', label: 'صفحه شعر و آزمون', icon: SlidersHorizontal },
+  { id: 'data', label: 'داده‌ها و پشتیبان', icon: HardDrive },
+  { id: 'about', label: 'درباره غزل', icon: Info }
+];
 
 var poemCollapsibleSections = COLLAPSIBLE_SECTIONS_META.filter(function (item) {
   return item.group === 'poem';
@@ -728,7 +827,9 @@ onMounted(async function () {
 async function requestPersistence() {
   isPersisted.value = await db.requestPersistence();
   if (isPersisted.value) {
-    alert('ذخیره‌سازی پایدار با موفقیت فعال شد.');
+    dialogStore.notify('ذخیره‌سازی پایدار با موفقیت فعال شد.', 'success');
+  } else {
+    dialogStore.notify('مرورگر مجوز ذخیره‌سازی پایدار را صادر نکرد.', 'warning');
   }
 }
 
@@ -759,8 +860,16 @@ function packagePercent(pkg: DataPackage): number {
 }
 
 async function removePackage(pkgId: string) {
-  if (confirm('آیا از حذف این بسته و آزادسازی حافظه مطمئن هستید؟')) {
+  var confirmed = await dialogStore.confirm({
+    title: 'حذف بسته داده',
+    message: 'آیا از حذف این بسته و آزادسازی حافظه دستگاه مطمئن هستید؟',
+    confirmText: 'حذف بسته',
+    cancelText: 'انصراف',
+    variant: 'danger'
+  });
+  if (confirmed) {
     await dataStore.removePackage(pkgId);
+    dialogStore.notify('بسته داده با موفقیت حذف شد.', 'info');
   }
 }
 
@@ -808,7 +917,9 @@ async function handleFileImport(e: Event) {
 async function toggleNotification() {
   var granted = await notificationService.requestPermission();
   if (granted) {
-    alert('مجوز اعلان مرور با موفقیت داده شد.');
+    dialogStore.notify('مجوز اعلان مرور با موفقیت داده شد.', 'success');
+  } else {
+    dialogStore.notify('مجوز ارسال اعلان از سوی مرورگر صادر نشد.', 'warning');
   }
 }
 </script>

@@ -20,10 +20,10 @@
     </div>
 
     <!-- فیلتر سریع زبان‌ها -->
-    <div class="flex flex-wrap items-center gap-2 pb-2">
+    <div class="flex items-center gap-2 overflow-x-auto sm:flex-wrap pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <button
         @click="selectedLangKey = 'all'"
-        class="px-4 py-2 rounded-xl text-xs font-bold transition-all"
+        class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0"
         :class="selectedLangKey === 'all'
           ? 'bg-brand-600 text-white shadow-soft'
           : 'bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border text-ink-700 dark:text-ink-300'"
@@ -35,7 +35,7 @@
         v-for="d in dialectsList"
         :key="d.key"
         @click="selectedLangKey = d.key"
-        class="px-3.5 py-2 rounded-xl text-xs font-medium transition-all"
+        class="px-3.5 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap shrink-0"
         :class="selectedLangKey === d.key
           ? 'bg-brand-600 text-white shadow-soft'
           : 'bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border text-ink-700 dark:text-ink-300'"
@@ -45,29 +45,29 @@
     </div>
 
     <!-- شبکه کارت‌های گویش‌ها -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
       <div
         v-for="dialect in filteredDialects"
         :key="dialect.key"
-        class="p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border hover:border-brand-500/50 hover:shadow-soft transition-all flex flex-col justify-between group"
+        class="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border hover:border-brand-500/50 hover:shadow-soft transition-all flex flex-col justify-between group min-w-0"
       >
-        <div class="space-y-4">
+        <div class="space-y-4 min-w-0">
           <!-- هدر گویش -->
-          <div class="flex items-start justify-between">
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 class="text-lg font-bold text-ink-900 dark:text-ink-50 group-hover:text-brand-600 transition-colors">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base sm:text-lg font-bold text-ink-900 dark:text-ink-50 group-hover:text-brand-600 transition-colors">
                   {{ dialect.title }}
                 </h3>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-300 font-mono">
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-300 font-vazir font-bold whitespace-nowrap">
                   {{ dialect.tag }}
                 </span>
               </div>
-              <p class="text-xs text-ink-400 mt-1 font-sans">
+              <p class="text-xs text-ink-500 dark:text-ink-400 mt-1.5 font-vazir leading-relaxed">
                 {{ dialect.region }}
               </p>
             </div>
-            <span class="text-2xl p-2.5 rounded-2xl bg-paper-warm dark:bg-paper-dark border border-ink-200/40 dark:border-paper-border">
+            <span class="text-xl sm:text-2xl p-2 sm:p-2.5 rounded-2xl bg-paper-warm dark:bg-paper-dark border border-ink-200/40 dark:border-paper-border shrink-0">
               {{ dialect.icon }}
             </span>
           </div>
@@ -78,12 +78,12 @@
           </p>
 
           <!-- نمونه شعر در این گویش -->
-          <div class="p-4 rounded-2xl bg-paper-warm/50 dark:bg-paper-dark/50 border border-ink-200/40 dark:border-paper-border space-y-2">
-            <div class="text-[11px] font-bold text-brand-700 dark:text-brand-300 flex items-center justify-between">
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-paper-warm/50 dark:bg-paper-dark/50 border border-ink-200/40 dark:border-paper-border space-y-2">
+            <div class="text-[11px] font-bold text-brand-700 dark:text-brand-300 flex flex-wrap items-center justify-between gap-2">
               <span>نمونه شعر:</span>
-              <span class="font-normal text-ink-400">{{ dialect.samplePoet }}</span>
+              <span class="font-normal text-ink-500">{{ dialect.samplePoet }}</span>
             </div>
-            <div class="text-xs text-ink-800 dark:text-ink-100 font-medium leading-loose text-center font-vazir dir-rtl">
+            <div class="text-xs sm:text-sm text-ink-800 dark:text-ink-100 font-medium leading-loose text-center font-vazir break-words" dir="rtl">
               « {{ dialect.sampleText }} »
             </div>
             <div v-if="dialect.sampleTranslation" class="text-[11px] text-ink-500 border-t border-ink-200/40 dark:border-paper-border pt-2 leading-relaxed text-center">
@@ -97,7 +97,7 @@
             <span
               v-for="poet in dialect.notablePoets"
               :key="poet"
-              class="text-[11px] px-2.5 py-0.5 rounded-lg bg-ink-100 dark:bg-paper-dark text-ink-700 dark:text-ink-300"
+              class="text-[11px] px-2.5 py-0.5 rounded-lg bg-ink-100 dark:bg-paper-dark text-ink-700 dark:text-ink-300 font-vazir"
             >
               {{ poet }}
             </span>
@@ -105,7 +105,7 @@
         </div>
 
         <!-- دکمه‌های جست‌وجو یا کاوش -->
-        <div class="mt-6 pt-4 border-t border-ink-200/60 dark:border-paper-border flex items-center justify-between">
+        <div class="mt-5 pt-4 border-t border-ink-200/60 dark:border-paper-border flex flex-wrap items-center justify-between gap-2">
           <router-link
             :to="`/search?q=${encodeURIComponent(dialect.searchKeyword)}`"
             class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 hover:text-brand-700 dark:text-brand-400 transition-colors"
@@ -114,7 +114,7 @@
             <ArrowLeft class="w-3.5 h-3.5" />
           </router-link>
 
-          <span class="text-[11px] text-ink-400">
+          <span class="text-[11px] text-ink-400 font-vazir">
             {{ dialect.scriptType }}
           </span>
         </div>

@@ -11,9 +11,15 @@
         >
           <ChevronRight class="w-6 h-6" />
         </button>
-        <router-link to="/" class="flex items-center gap-2 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white font-bold text-lg shadow-sm shrink-0">
-            غ
+        <router-link to="/" class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-50/90 dark:bg-paper-light/95 border border-brand-500/25 p-1 flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+            <img
+              src="/icons/icon-96.png"
+              alt="نشان غزل"
+              class="w-full h-full object-contain"
+              width="36"
+              height="36"
+            />
           </div>
           <div class="min-w-0">
             <h1 class="text-base sm:text-lg font-bold text-ink-900 dark:text-ink-50 leading-tight truncate">

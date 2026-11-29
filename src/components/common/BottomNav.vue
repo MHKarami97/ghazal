@@ -70,29 +70,41 @@
               </button>
             </div>
 
-            <div class="flex-1 overflow-y-auto px-4 py-4 space-y-5">
-              <section v-for="group in menuGroups" :key="group.title">
-                <h4 class="px-1 mb-2 text-[11px] font-bold text-ink-400">{{ group.title }}</h4>
-                <div class="grid grid-cols-2 gap-2.5">
+            <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+              <section
+                v-for="group in menuGroups"
+                :key="group.title"
+                class="p-3 rounded-2xl bg-paper-warm/45 dark:bg-paper-dark/45 border border-ink-200/60 dark:border-paper-border/70 space-y-2.5"
+              >
+                <div class="flex items-center justify-between px-1">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg flex items-center justify-center" :class="group.badgeClass">
+                      <component :is="group.icon" class="w-3.5 h-3.5" />
+                    </span>
+                    <h4 class="text-xs font-black text-ink-800 dark:text-ink-100">{{ group.title }}</h4>
+                  </div>
+                  <span class="text-[10px] text-ink-400 font-medium">{{ group.subtitle }}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
                   <router-link
                     v-for="item in group.items"
                     :key="item.path"
                     :to="item.path"
-                    class="relative flex items-center gap-3 p-3 rounded-2xl border transition-all active:scale-[0.98]"
+                    class="relative flex items-center gap-2.5 p-2.5 rounded-xl border transition-all active:scale-[0.98]"
                     :class="[
                       isActive(item.path)
-                        ? 'border-brand-500/50 bg-brand-500/10 text-brand-700 dark:text-brand-300 font-bold'
-                        : 'border-ink-200/70 bg-paper-warm/50 text-ink-700 hover:border-brand-500/40 dark:border-paper-border dark:bg-paper-dark/60 dark:text-ink-200'
+                        ? 'border-brand-500/50 bg-brand-500/10 text-brand-700 dark:text-brand-300 font-bold shadow-2xs'
+                        : 'border-ink-200/70 bg-paper-light/90 text-ink-700 hover:border-brand-500/40 dark:border-paper-border dark:bg-paper-surface/80 dark:text-ink-200'
                     ]"
                     @click="close"
                   >
-                    <span class="flex w-9 h-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400">
-                      <component :is="item.icon" class="w-[18px] h-[18px]" />
+                    <span class="flex w-8 h-8 shrink-0 items-center justify-center rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400">
+                      <component :is="item.icon" class="w-4 h-4" />
                     </span>
-                    <span class="text-xs font-bold leading-snug">{{ item.label }}</span>
+                    <span class="text-[11px] font-bold leading-snug line-clamp-2">{{ item.label }}</span>
                     <span
                       v-if="item.badge"
-                      class="absolute top-2 end-2 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-brand-500 text-white"
+                      class="absolute top-1.5 end-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-brand-500 text-white"
                     >
                       {{ item.badge }}
                     </span>
@@ -136,6 +148,7 @@ import {
   Scale,
   Bookmark,
   Settings,
+  CalendarDays,
   Menu,
   X
 } from 'lucide-vue-next';
@@ -151,50 +164,73 @@ var dueCount = computed(function () {
     : undefined;
 });
 
-var primaryItems = [
-  { label: 'خانه', path: '/', icon: Home },
-  { label: 'شاعران', path: '/poets', icon: BookOpen },
-  { label: 'حفظ شعر', path: '/memorize', icon: Brain, badge: dueCount.value },
-  { label: 'آموزش', path: '/education', icon: Sparkles }
-];
+var primaryItems = computed(function () {
+  return [
+    { label: 'خانه', path: '/', icon: Home },
+    { label: 'شاعران', path: '/poets', icon: BookOpen },
+    { label: 'حفظ شعر', path: '/memorize', icon: Brain, badge: dueCount.value },
+    { label: 'آموزش', path: '/education', icon: Sparkles }
+  ];
+});
 
 var menuGroups = computed(function () {
   return [
     {
-      title: 'خواندن و جست‌وجو',
+      title: 'کتابخانه و مطالعه',
+      subtitle: 'خواندن و جست‌وجو',
+      icon: BookOpen,
+      badgeClass: 'bg-brand-500/15 text-brand-600 dark:text-brand-400',
       items: [
-        { label: 'خانه', path: '/', icon: Home },
-        { label: 'شاعران و دیوان‌ها', path: '/poets', icon: BookOpen },
         { label: 'جست‌وجوی شعر', path: '/search', icon: Search },
         { label: 'مجموعه‌های شخصی', path: '/collections', icon: BookmarkCheck },
-        { label: 'فال حافظ', path: '/faal', icon: Sparkles }
+        { label: 'فال حافظ', path: '/faal', icon: Sparkles },
+        { label: 'شاعران و دیوان‌ها', path: '/poets', icon: BookOpen }
       ]
     },
     {
-      title: 'آموزش و تمرین',
+      title: 'آموزش، حفظ و وزن',
+      subtitle: 'یادگیری و تمرین',
+      icon: Brain,
+      badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
       items: [
+        { label: 'چالش روزانه', path: '/memorize/daily-challenge', icon: CalendarDays },
         { label: 'حفظ شعر و آزمون', path: '/memorize', icon: Brain, badge: dueCount.value },
         { label: 'آموزش و آرایه‌ها', path: '/education', icon: Bookmark },
-        { label: 'موسیقی و وزن شعر', path: '/metres', icon: Music },
-        { label: 'مقایسه دو شاعر', path: '/compare', icon: Scale }
+        { label: 'موسیقی و وزن شعر', path: '/metres', icon: Music }
       ]
     },
     {
-      title: 'کاوش و ابزارها',
+      title: 'کاوش و فرهنگ',
+      subtitle: 'آثار و پژوهش',
+      icon: Compass,
+      badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
       items: [
         { label: 'ترانه‌ها و تصنیف‌ها', path: '/songs', icon: Disc3 },
         { label: 'کاوش و تبارشناسی', path: '/explore', icon: Compass },
-        { label: 'شعر در گویش‌ها', path: '/dialects', icon: Globe2 },
-        { label: 'تنظیمات و داده‌ها', path: '/settings', icon: Settings }
+        { label: 'مقایسه دو شاعر', path: '/compare', icon: Scale },
+        { label: 'شعر در گویش‌ها', path: '/dialects', icon: Globe2 }
+      ]
+    },
+    {
+      title: 'برنامه و تنظیمات',
+      subtitle: 'پیکربندی و داده‌ها',
+      icon: Settings,
+      badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+      items: [
+        { label: 'تنظیمات و داده‌ها', path: '/settings', icon: Settings },
+        { label: 'صفحه اصلی', path: '/', icon: Home }
       ]
     }
   ];
 });
 
+var primaryPaths = ['/poets', '/memorize', '/education', '/'];
+
 var secondaryPaths = computed(function () {
   return menuGroups.value
     .flatMap(function (group) { return group.items; })
-    .map(function (item) { return item.path; });
+    .map(function (item) { return item.path; })
+    .filter(function (path) { return primaryPaths.indexOf(path) === -1; });
 });
 
 var hasSecondaryActive = computed(function () {

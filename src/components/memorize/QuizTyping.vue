@@ -98,9 +98,6 @@ function submit() {
 
   var isCorrect = quizService.evaluateAnswer(props.question, inputAnswer.value);
   feedback.value = { isCorrect: isCorrect };
-
-  setTimeout(function () {
-    emit('answered', { isCorrect: isCorrect, answer: inputAnswer.value });
-  }, 1800);
+  emit('answered', { isCorrect: isCorrect, answer: inputAnswer.value });
 }
 </script>

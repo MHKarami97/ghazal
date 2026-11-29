@@ -1,38 +1,38 @@
 <template>
-  <div
+  <section
     v-if="vocabulary.totalWords > 0"
-    class="mt-8 p-5 rounded-2xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-xs space-y-4"
+    class="mt-5 sm:mt-6 p-3.5 sm:p-5 rounded-2xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-2xs space-y-4"
   >
     <div class="flex items-center justify-between gap-2" :class="!isCollapsed ? 'pb-3 border-b border-ink-200/60 dark:border-paper-border' : ''">
       <button
         type="button"
         @click="appStore.toggleSectionCollapsed('vocabulary')"
         :aria-expanded="!isCollapsed"
-        class="flex items-start gap-2 text-right group min-w-0 flex-1"
+        class="flex items-center gap-2.5 text-right group min-w-0 flex-1"
       >
-        <div class="w-7 h-7 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0 mt-0.5">
+        <div class="w-8 h-8 rounded-xl bg-brand-500/15 text-brand-700 dark:text-brand-300 flex items-center justify-center shrink-0">
           <BarChart3 class="w-4 h-4" />
         </div>
         <div class="min-w-0">
-          <h3 class="font-bold text-sm sm:text-base text-ink-900 dark:text-ink-50 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+          <h3 class="font-bold text-xs sm:text-sm text-ink-900 dark:text-ink-50 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
             واژگان و بسامد کلمات این شعر
           </h3>
-          <p class="text-[11px] text-ink-500 mt-0.5">
-            کل واژگان شعر: <strong>{{ toPersianDigits(vocabulary.totalWords) }}</strong> واژه · واژگان یکتا: <strong>{{ toPersianDigits(vocabulary.uniqueWords) }}</strong> کلمه
+          <p class="text-[11px] text-ink-500 truncate mt-0.5">
+            کل واژگان: <strong>{{ toPersianDigits(vocabulary.totalWords) }}</strong> · یکتا: <strong>{{ toPersianDigits(vocabulary.uniqueWords) }}</strong>
           </p>
         </div>
       </button>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-300 text-[11px] font-bold">
-          {{ toPersianDigits(vocabulary.uniqueWords) }} واژه یکتا
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span class="px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-300 text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
+          {{ toPersianDigits(vocabulary.uniqueWords) }} واژه
         </span>
         <button
           type="button"
           @click="appStore.toggleSectionCollapsed('vocabulary')"
           :aria-expanded="!isCollapsed"
           :title="isCollapsed ? 'باز کردن بخش واژگان' : 'بستن بخش واژگان'"
-          class="p-1.5 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-warm/50 dark:bg-paper-dark hover:bg-paper-warm text-ink-600 dark:text-ink-300 transition-colors"
+          class="w-8 h-8 rounded-xl border border-ink-200/80 dark:border-paper-border bg-paper-warm/60 dark:bg-paper-dark hover:bg-brand-500/10 hover:border-brand-500/40 text-ink-600 dark:text-ink-300 hover:text-brand-600 transition-colors flex items-center justify-center shrink-0"
         >
           <ChevronDown v-if="isCollapsed" class="w-4 h-4" />
           <ChevronUp v-else class="w-4 h-4" />
@@ -105,7 +105,7 @@
       </button>
     </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
