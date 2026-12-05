@@ -7,6 +7,9 @@
           <Sparkles class="w-3.5 h-3.5" />
           تفأل به لسان‌الغیب
         </span>
+        <p v-if="appStore.userName" class="text-sm font-bold text-white/90 mb-2">
+          سلام، {{ appStore.userName }} عزیز 👋
+        </p>
         <h2 class="text-2xl sm:text-3xl font-black mb-2 leading-tight">
           فال حافظ؛ نیت کن و بگشای
         </h2>

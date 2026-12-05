@@ -32,6 +32,68 @@
       </button>
     </div>
 
+    <!-- تب پروفایل -->
+    <div v-show="activeTab === 'profile'" class="space-y-5">
+      <div class="p-5 sm:p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-5">
+        <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
+          <UserRound class="w-5 h-5 text-brand-600" />
+          <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
+            پروفایل کاربری
+          </h3>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-brand-400 to-brand-600 text-white flex items-center justify-center text-2xl font-black shrink-0 shadow-lg shadow-brand-500/20">
+            <span v-if="appStore.userName">{{ profileInitial }}</span>
+            <UserRound v-else class="w-7 h-7" />
+          </div>
+          <div class="min-w-0">
+            <p class="font-bold text-sm text-ink-900 dark:text-ink-50 truncate">
+              {{ appStore.userName || 'کاربر مهمان' }}
+            </p>
+            <p class="text-[11px] text-ink-500 mt-1 leading-relaxed">
+              این نام فقط روی همین دستگاه ذخیره می‌شود و برای خوش‌آمدگویی در صفحه اصلی به کار می‌رود.
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label for="profile-name" class="font-bold text-xs text-ink-800 dark:text-ink-200 block">
+            نام نمایشی شما:
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="profile-name"
+              v-model="profileNameInput"
+              type="text"
+              maxlength="40"
+              placeholder="نام خود را وارد کنید..."
+              class="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-ink-200 dark:border-paper-border bg-paper-warm/50 dark:bg-paper-dark text-sm focus:ring-2 focus:ring-brand-500 outline-hidden"
+              @keyup.enter="saveProfile"
+            />
+            <button
+              type="button"
+              @click="saveProfile"
+              class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-xs transition-colors shrink-0"
+            >
+              ذخیره نام
+            </button>
+            <button
+              v-if="appStore.userName"
+              type="button"
+              @click="clearProfileName"
+              class="px-4 py-2.5 rounded-xl border border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-paper-dark font-bold text-xs transition-colors shrink-0"
+            >
+              حذف نام
+            </button>
+          </div>
+          <p class="text-[10px] text-ink-400">
+            حداکثر ۴۰ نویسه؛ خالی گذاشتن نام و ذخیره، آن را پاک می‌کند.
+          </p>
+        </div>
+      </div>
+    </div>
+
     <!-- تب ۱: ظاهر و قلم -->
     <div v-show="activeTab === 'appearance'" class="space-y-5">
       <!-- تم برنامه -->
@@ -706,6 +768,110 @@
       </div>
     </div>
 
+    <!-- تب پاک‌سازی داده‌ها -->
+    <div v-show="activeTab === 'cleanup'" class="space-y-5">
+      <div class="p-5 sm:p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
+        <div class="flex items-center gap-2 pb-3 border-b border-ink-200/60 dark:border-paper-border">
+          <Eraser class="w-5 h-5 text-rose-600" />
+          <h3 class="font-bold text-base text-ink-900 dark:text-ink-50">
+            پاک‌سازی داده‌های کاربر
+          </h3>
+        </div>
+
+        <p class="text-xs text-ink-500 leading-relaxed">
+          بخش‌هایی را که می‌خواهید پاک کنید انتخاب کنید، یا یک‌جا همه داده‌های شخصی خود را حذف کنید. این عملیات قابل بازگشت نیست؛ در صورت نیاز پیش از پاک کردن از داده‌ها پشتیبان بگیرید.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span class="text-ink-500">
+            {{ toPersianDigits(selectedCleanupSections.length) }} بخش انتخاب شده
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              @click="selectAllCleanupSections"
+              class="text-brand-600 dark:text-brand-400 hover:underline font-bold"
+            >
+              انتخاب همه
+            </button>
+            <span class="text-ink-300">·</span>
+            <button
+              type="button"
+              @click="selectedCleanupSections = []"
+              class="text-ink-500 hover:text-ink-800 dark:hover:text-ink-200 hover:underline font-bold"
+            >
+              لغو انتخاب
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            v-for="section in cleanupSections"
+            :key="section.id"
+            type="button"
+            :aria-pressed="isCleanupSelected(section.id)"
+            @click="toggleCleanupSection(section.id)"
+            class="p-3.5 rounded-2xl border text-right transition-all flex items-start gap-3"
+            :class="isCleanupSelected(section.id)
+              ? 'border-rose-500/60 bg-rose-500/5 ring-1 ring-rose-500/20'
+              : 'border-ink-200/80 dark:border-paper-border bg-paper-warm/50 dark:bg-paper-dark/60 hover:border-brand-500/40'"
+          >
+            <span
+              class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-colors"
+              :class="isCleanupSelected(section.id)
+                ? 'bg-rose-600 border-rose-600 text-white'
+                : 'border-ink-300 dark:border-paper-border text-transparent'"
+            >
+              <Check class="w-3.5 h-3.5" />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs text-ink-900 dark:text-ink-50">{{ section.label }}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-ink-200/60 dark:bg-paper-dark text-ink-500 font-bold shrink-0">
+                  {{ formatSectionCount(section) }}
+                </span>
+              </span>
+              <span class="text-[10px] text-ink-500 mt-0.5 leading-relaxed block">{{ section.description }}</span>
+            </span>
+          </button>
+        </div>
+
+        <div
+          v-if="totalUserDataCount === 0"
+          class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-800 dark:text-emerald-200 leading-relaxed"
+        >
+          در حال حاضر هیچ داده‌ای از شما برای پاک کردن وجود ندارد.
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-3 border-t border-ink-200/60 dark:border-paper-border">
+          <button
+            type="button"
+            @click="clearSelectedSections"
+            :disabled="isClearing || selectedCleanupSections.length === 0"
+            class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs shadow-xs inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            <Trash2 class="w-4 h-4" />
+            <span>پاک کردن موارد انتخاب‌شده ({{ toPersianDigits(selectedCleanupSections.length) }})</span>
+          </button>
+
+          <button
+            type="button"
+            @click="clearAllUserData"
+            :disabled="isClearing || totalUserDataCount === 0"
+            class="py-2.5 px-4 rounded-xl border border-rose-500/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 disabled:opacity-50 disabled:cursor-not-allowed font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            <Eraser class="w-4 h-4" />
+            <span>پاک کردن همه داده‌های کاربر</span>
+          </button>
+        </div>
+
+        <p class="text-[10px] text-ink-400 leading-relaxed pt-1">
+          بسته‌های آفلاین دانلودشده (اشعار و شاعران) و تنظیمات ظاهری برنامه با این بخش حذف نمی‌شوند؛ برای مدیریت بسته‌ها به تب «داده‌ها و پشتیبان» بروید.
+        </p>
+      </div>
+    </div>
+
     <!-- تب ۴: درباره غزل -->
     <div v-show="activeTab === 'about'" class="space-y-5">
       <div class="p-5 sm:p-6 rounded-3xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border shadow-soft space-y-4">
@@ -781,16 +947,18 @@ import type { DataPackage } from '../types/user';
 import InlineSpinner from '../components/common/InlineSpinner.vue';
 import DownloadButton from '../components/common/DownloadButton.vue';
 import PoetBatchDownloadManager from '../components/common/PoetBatchDownloadManager.vue';
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useAppStore, COLLAPSIBLE_SECTIONS_META } from '../stores/appStore';
 import { useDataStore } from '../stores/dataStore';
 import { useDialogStore } from '../stores/dialogStore';
 import { useMemorizeStore } from '../stores/memorizeStore';
+import { useReadingStore } from '../stores/readingStore';
 import { toLocalDateString } from '../utils/dateUtils';
 import { db } from '../db/GhazalDB';
 import { DATA_COMMIT_SHA } from '../config/dataConfig';
 import { exportService, type ImportResult } from '../services/ExportService';
 import { notificationService } from '../services/NotificationService';
+import { userDataService, USER_DATA_SECTIONS, type UserDataSectionId, type UserDataSectionMeta } from '../services/UserDataService';
 import { formatBytes } from '../utils/formatters';
 import { toPersianDigits } from '../utils/persianNormalizer';
 import { POEM_FONTS, preloadAllPoemFonts } from '../config/fontConfig';
@@ -814,22 +982,28 @@ import {
   Palette,
   SlidersHorizontal,
   Brain,
-  RefreshCw
+  RefreshCw,
+  UserRound,
+  Eraser,
+  Check
 } from 'lucide-vue-next';
 
-type SettingsTabId = 'appearance' | 'reading' | 'data' | 'about';
+type SettingsTabId = 'profile' | 'appearance' | 'reading' | 'data' | 'cleanup' | 'about';
 
 var appStore = useAppStore();
 var dataStore = useDataStore();
 var dialogStore = useDialogStore();
 var memorizeStore = useMemorizeStore();
+var readingStore = useReadingStore();
 
 var activeTab = ref<SettingsTabId>('appearance');
 
 var tabs: { id: SettingsTabId; label: string; icon: any }[] = [
+  { id: 'profile', label: 'پروفایل', icon: UserRound },
   { id: 'appearance', label: 'ظاهر و قلم', icon: Palette },
   { id: 'reading', label: 'صفحه شعر و آزمون', icon: SlidersHorizontal },
   { id: 'data', label: 'داده‌ها و پشتیبان', icon: HardDrive },
+  { id: 'cleanup', label: 'پاک‌سازی داده', icon: Eraser },
   { id: 'about', label: 'درباره غزل', icon: Info }
 ];
 
@@ -839,6 +1013,33 @@ var poemCollapsibleSections = COLLAPSIBLE_SECTIONS_META.filter(function (item) {
 
 var panelCollapsibleSections = COLLAPSIBLE_SECTIONS_META.filter(function (item) {
   return item.group === 'panel';
+});
+
+var profileNameInput = ref<string>(appStore.userName);
+
+var profileInitial = computed(function () {
+  var name = appStore.userName.trim();
+  return name ? Array.from(name)[0] : '';
+});
+
+var cleanupSections: UserDataSectionMeta[] = USER_DATA_SECTIONS;
+var cleanupCounts = ref<Record<UserDataSectionId, number>>({
+  profile: 0,
+  faals: 0,
+  readHistory: 0,
+  bookmarks: 0,
+  collections: 0,
+  memorize: 0,
+  dailyChallenges: 0,
+  cache: 0
+});
+var selectedCleanupSections = ref<UserDataSectionId[]>([]);
+var isClearing = ref<boolean>(false);
+
+var totalUserDataCount = computed(function () {
+  return USER_DATA_SECTIONS.reduce(function (sum, section) {
+    return sum + (cleanupCounts.value[section.id] || 0);
+  }, 0);
 });
 
 var displayPackages = computed(function () {
@@ -866,10 +1067,137 @@ var outdatedPackagesCount = computed(function () {
 onMounted(async function () {
   preloadAllPoemFonts();
   await dataStore.init();
+  await loadCleanupCounts();
   if (navigator.storage && navigator.storage.persisted) {
     isPersisted.value = await navigator.storage.persisted();
   }
 });
+
+watch(activeTab, function (tab) {
+  if (tab === 'cleanup') {
+    void loadCleanupCounts();
+  }
+});
+
+async function loadCleanupCounts() {
+  cleanupCounts.value = await userDataService.countAllSections();
+  selectedCleanupSections.value = selectedCleanupSections.value.filter(function (id) {
+    return (cleanupCounts.value[id] || 0) > 0;
+  });
+}
+
+function isCleanupSelected(sectionId: UserDataSectionId): boolean {
+  return selectedCleanupSections.value.indexOf(sectionId) !== -1;
+}
+
+function toggleCleanupSection(sectionId: UserDataSectionId) {
+  if (isCleanupSelected(sectionId)) {
+    selectedCleanupSections.value = selectedCleanupSections.value.filter(function (id) {
+      return id !== sectionId;
+    });
+  } else {
+    selectedCleanupSections.value = selectedCleanupSections.value.concat(sectionId);
+  }
+}
+
+function selectAllCleanupSections() {
+  selectedCleanupSections.value = USER_DATA_SECTIONS
+    .filter(function (section) { return (cleanupCounts.value[section.id] || 0) > 0; })
+    .map(function (section) { return section.id; });
+}
+
+function formatSectionCount(section: UserDataSectionMeta): string {
+  return `${toPersianDigits(cleanupCounts.value[section.id] || 0)} ${section.unit}`;
+}
+
+async function refreshUserDataStores(syncProfile: boolean) {
+  if (syncProfile) {
+    appStore.setUserName(localStorage.getItem('ghazal-user-name') || '');
+    profileNameInput.value = appStore.userName;
+  }
+
+  await Promise.all([
+    memorizeStore.init(),
+    readingStore.loadBookmarks()
+  ]);
+}
+
+async function clearSelectedSections() {
+  if (isClearing.value || selectedCleanupSections.value.length === 0) return;
+
+  var selectedLabels = USER_DATA_SECTIONS
+    .filter(function (section) { return isCleanupSelected(section.id); })
+    .map(function (section) { return `«${section.label}»`; })
+    .join('، ');
+
+  var confirmed = await dialogStore.confirm({
+    title: 'پاک کردن داده‌های انتخاب‌شده',
+    message: `آیا از پاک کردن ${selectedLabels} مطمئن هستید؟ این کار قابل بازگشت نیست.`,
+    confirmText: 'پاک کردن',
+    cancelText: 'انصراف',
+    variant: 'danger'
+  });
+  if (!confirmed) return;
+
+  isClearing.value = true;
+  try {
+    var shouldSyncProfile = isCleanupSelected('profile');
+    var deleted = await userDataService.clearSections(selectedCleanupSections.value.slice());
+    selectedCleanupSections.value = [];
+    await loadCleanupCounts();
+    await refreshUserDataStores(shouldSyncProfile);
+    dialogStore.notify(
+      deleted > 0 ? `${toPersianDigits(deleted)} مورد از داده‌های انتخاب‌شده پاک شد.` : 'داده‌ای برای پاک کردن وجود نداشت.',
+      'success'
+    );
+  } catch (err: any) {
+    dialogStore.notify(`خطا در پاک کردن داده‌ها: ${err?.message || 'خطای نامشخص'}`, 'error');
+  } finally {
+    isClearing.value = false;
+  }
+}
+
+async function clearAllUserData() {
+  if (isClearing.value) return;
+
+  var confirmed = await dialogStore.confirm({
+    title: 'پاک کردن همه داده‌های کاربر',
+    message: 'آیا از پاک کردن کل داده‌های شخصی خود (نام پروفایل، فال‌ها، تاریخچه مطالعه، نشانک‌ها، مجموعه‌ها، حفظ و آزمون‌ها، چالش روزانه و حافظه محاسبات) مطمئن هستید؟ این کار قابل بازگشت نیست.',
+    confirmText: 'پاک کردن همه',
+    cancelText: 'انصراف',
+    variant: 'danger'
+  });
+  if (!confirmed) return;
+
+  isClearing.value = true;
+  try {
+    var deleted = await userDataService.clearAllUserData();
+    selectedCleanupSections.value = [];
+    await loadCleanupCounts();
+    await refreshUserDataStores(true);
+    dialogStore.notify(
+      deleted > 0 ? `کل داده‌های کاربر (${toPersianDigits(deleted)} مورد) پاک شد.` : 'داده‌ای برای پاک کردن وجود نداشت.',
+      'success'
+    );
+  } catch (err: any) {
+    dialogStore.notify(`خطا در پاک کردن داده‌ها: ${err?.message || 'خطای نامشخص'}`, 'error');
+  } finally {
+    isClearing.value = false;
+  }
+}
+
+function saveProfile() {
+  var name = profileNameInput.value.trim();
+  appStore.setUserName(name);
+  profileNameInput.value = name;
+  dialogStore.notify(name ? 'نام نمایشی شما ذخیره شد.' : 'نام نمایشی پاک شد.', 'success');
+}
+
+function clearProfileName() {
+  profileNameInput.value = '';
+  appStore.setUserName('');
+  dialogStore.notify('نام نمایشی پاک شد.', 'info');
+}
 
 async function requestPersistence() {
   isPersisted.value = await db.requestPersistence();

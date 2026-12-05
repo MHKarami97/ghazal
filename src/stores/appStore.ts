@@ -94,6 +94,7 @@ export const useAppStore = defineStore('app', () => {
   var wordClickEnabled = ref<boolean>(localStorage.getItem('ghazal-word-click') !== 'false');
   var quizAutoAdvance = ref<boolean>(localStorage.getItem('ghazal-quiz-auto-advance') === 'true');
   var notificationEnabled = ref<boolean>(localStorage.getItem('ghazal-notif') === 'true');
+  var userName = ref<string>(localStorage.getItem('ghazal-user-name') || '');
   var collapsedSections = ref<Record<PoemCollapsibleSectionKey, boolean>>(loadCollapsedSections());
 
   function persistCollapsedSections(next: Record<PoemCollapsibleSectionKey, boolean>) {
@@ -135,6 +136,14 @@ export const useAppStore = defineStore('app', () => {
     metas.forEach(function (m) {
       m.setAttribute('content', themeColor);
     });
+  }
+
+  function setUserName(name: string) {
+    var trimmed = name.trim();
+    userName.value = trimmed;
+    try {
+      localStorage.setItem('ghazal-user-name', trimmed);
+    } catch (e) {}
   }
 
   function applyTheme(newTheme: ThemeMode) {
@@ -240,11 +249,13 @@ export const useAppStore = defineStore('app', () => {
     wordClickEnabled,
     quizAutoAdvance,
     notificationEnabled,
+    userName,
     collapsedSections,
     isSectionCollapsed,
     setSectionCollapsed,
     toggleSectionCollapsed,
     setAllSectionsCollapsed,
+    setUserName,
     applyTheme
   };
 });

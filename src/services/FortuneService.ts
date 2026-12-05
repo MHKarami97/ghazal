@@ -202,6 +202,20 @@ export class FortuneService {
     return await db.userHistory.where('type').equals('faal').reverse().sortBy('viewedAt');
   }
 
+  /**
+   * حذف یک فال از تاریخچه
+   */
+  async deleteFortuneHistoryItem(historyId: number): Promise<void> {
+    await db.userHistory.delete(historyId);
+  }
+
+  /**
+   * پاک کردن کل تاریخچه فال‌ها
+   */
+  async clearFortuneHistory(): Promise<number> {
+    return await db.userHistory.where('type').equals('faal').delete();
+  }
+
   private generateInterpretation(poem: GanjoorPoem): string {
     var interpretations = [
       'ای صاحب فال، نیت شما نیکوست و روزهای گشایش و شادمانی در پیش است. صبور باشید و از شتاب بی‌جا بپرهیزید، چرا که کارها به مراد دل شما پیش خواهد رفت.',

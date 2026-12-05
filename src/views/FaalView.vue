@@ -101,22 +101,45 @@
 
     <!-- تاریخچه فال‌های گذشته -->
     <div v-if="history.length > 0" class="space-y-3">
-      <h4 class="font-bold text-sm text-ink-900 dark:text-ink-50">
-        تاریخچه فال‌های گذشته شما
-      </h4>
+      <div class="flex items-center justify-between gap-2">
+        <h4 class="font-bold text-sm text-ink-900 dark:text-ink-50">
+          تاریخچه فال‌های گذشته شما
+        </h4>
+        <button
+          type="button"
+          @click="clearAllHistory"
+          class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline"
+          title="پاک کردن کل تاریخچه فال‌ها"
+        >
+          <Trash2 class="w-3.5 h-3.5" />
+          <span>پاک کردن همه</span>
+        </button>
+      </div>
       <div class="space-y-2">
-        <router-link
+        <div
           v-for="item in history"
           :key="item.id"
-          :to="'/read/' + item.fullUrl.replace(/^\/+/, '')"
-          class="p-3.5 rounded-xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border hover:border-brand-500/40 flex items-center justify-between text-xs transition-colors block"
+          class="p-3.5 rounded-xl bg-paper-light dark:bg-paper-surface border border-ink-200/80 dark:border-paper-border hover:border-brand-500/40 flex items-center gap-2 text-xs transition-colors"
         >
-          <div>
-            <span class="font-bold text-ink-800 dark:text-ink-200 ml-2">{{ item.poemTitle }}</span>
-            <span v-if="item.faalNiat" class="text-ink-500 italic">({{ item.faalNiat }})</span>
-          </div>
-          <span class="text-ink-400 text-[11px]">{{ formatRelativeDate(item.viewedAt) }}</span>
-        </router-link>
+          <router-link
+            :to="'/read/' + item.fullUrl.replace(/^\/+/, '')"
+            class="min-w-0 flex-1 flex items-center justify-between gap-2"
+          >
+            <div class="min-w-0">
+              <span class="font-bold text-ink-800 dark:text-ink-200 ml-2">{{ item.poemTitle }}</span>
+              <span v-if="item.faalNiat" class="text-ink-500 italic">({{ item.faalNiat }})</span>
+            </div>
+            <span class="text-ink-400 text-[11px] shrink-0">{{ formatRelativeDate(item.viewedAt) }}</span>
+          </router-link>
+          <button
+            type="button"
+            @click="deleteHistoryItem(item)"
+            class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors shrink-0"
+            title="حذف این فال از تاریخچه"
+          >
+            <Trash2 class="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -125,12 +148,14 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { useAppStore } from '../stores/appStore';
+import { useDialogStore } from '../stores/dialogStore';
 import { fortuneService, type FortuneResult } from '../services/FortuneService';
 import { groupVersesIntoCouplets, formatRelativeDate } from '../utils/formatters';
 import type { UserHistoryItem } from '../types/user';
-import { Sparkles } from 'lucide-vue-next';
+import { Sparkles, Trash2 } from 'lucide-vue-next';
 
 var appStore = useAppStore();
+var dialogStore = useDialogStore();
 var intention = ref<string>('');
 var isConsulting = ref<boolean>(false);
 var currentFortune = ref<FortuneResult | null>(null);
@@ -151,6 +176,28 @@ async function takeFortune() {
   } finally {
     isConsulting.value = false;
   }
+}
+
+async function deleteHistoryItem(item: UserHistoryItem) {
+  if (item.id === undefined) return;
+  await fortuneService.deleteFortuneHistoryItem(item.id);
+  await loadHistory();
+  dialogStore.notify('این فال از تاریخچه حذف شد.', 'info');
+}
+
+async function clearAllHistory() {
+  var confirmed = await dialogStore.confirm({
+    title: 'پاک کردن تاریخچه فال‌ها',
+    message: 'آیا از پاک کردن همه فال‌های ذخیره‌شده در تاریخچه مطمئن هستید؟ این کار قابل بازگشت نیست.',
+    confirmText: 'پاک کردن همه',
+    cancelText: 'انصراف',
+    variant: 'danger'
+  });
+  if (!confirmed) return;
+
+  await fortuneService.clearFortuneHistory();
+  await loadHistory();
+  dialogStore.notify('تاریخچه فال‌ها پاک شد.', 'success');
 }
 
 var couplets = computed(function () {
