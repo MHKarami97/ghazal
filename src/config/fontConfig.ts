@@ -22,20 +22,22 @@ export interface PoemFontOption {
   cssFamily: string;
 }
 
+export var DEFAULT_POEM_FONT_ID: PoemFontId = 'gulzar';
+
 export var POEM_FONTS: PoemFontOption[] = [
-  {
-    id: 'vazirmatn',
-    label: 'وزیرمتن',
-    description: 'قلم مدرن، خوانا و استاندارد برنامه',
-    faceName: 'Vazirmatn',
-    cssFamily: "'Vazirmatn', system-ui, sans-serif"
-  },
   {
     id: 'gulzar',
     label: 'گلزار (نستعلیق معاصر)',
     description: 'قلم شاعرانه و نستعلیق‌گونه ویژه غزل و شعر',
     faceName: 'Gulzar',
     cssFamily: "'Gulzar', 'Vazirmatn', serif"
+  },
+  {
+    id: 'vazirmatn',
+    label: 'وزیرمتن',
+    description: 'قلم مدرن و خوانا برای مطالعه',
+    faceName: 'Vazirmatn',
+    cssFamily: "'Vazirmatn', system-ui, sans-serif"
   },
   {
     id: 'noto-nastaliq',
@@ -130,6 +132,11 @@ export function getPoemFontOption(fontId?: string | null): PoemFontOption {
   for (var i = 0; i < POEM_FONTS.length; i++) {
     if (POEM_FONTS[i].id === fontId) {
       return POEM_FONTS[i];
+    }
+  }
+  for (var j = 0; j < POEM_FONTS.length; j++) {
+    if (POEM_FONTS[j].id === DEFAULT_POEM_FONT_ID) {
+      return POEM_FONTS[j];
     }
   }
   return POEM_FONTS[0];

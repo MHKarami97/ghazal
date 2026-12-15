@@ -169,7 +169,7 @@
       :style="{
         fontSize: `${effectiveFontSize}px`,
         lineHeight: `${fontFamily?.includes('Noto Nastaliq') ? Math.max(lineHeight, 2.35) : (isCompact ? Math.min(lineHeight, 1.9) : lineHeight)}`,
-        fontFamily: fontFamily || `'Vazirmatn', system-ui, sans-serif`
+        fontFamily: fontFamily || `'Gulzar', 'Vazirmatn', serif`
       }"
     >
       <!-- مصرع اول (راست) -->

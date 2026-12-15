@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref, computed, watch } from 'vue';
-import { getPoemFontOption, preloadPoemFont, preloadAllPoemFonts, type PoemFontId } from '../config/fontConfig';
+import { DEFAULT_POEM_FONT_ID, getPoemFontOption, preloadPoemFont, preloadAllPoemFonts, type PoemFontId } from '../config/fontConfig';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -79,7 +79,7 @@ export const useAppStore = defineStore('app', () => {
   var isOnline = ref<boolean>(navigator.onLine);
   var fontSize = ref<number>(Number(localStorage.getItem('ghazal-font-size')) || 20);
   var lineHeight = ref<number>(Number(localStorage.getItem('ghazal-line-height')) || 2.4);
-  var savedPoemFont = (localStorage.getItem('ghazal-poem-font') as PoemFontId) || 'vazirmatn';
+  var savedPoemFont = (localStorage.getItem('ghazal-poem-font') as PoemFontId) || DEFAULT_POEM_FONT_ID;
   var poemFont = ref<PoemFontId>(getPoemFontOption(savedPoemFont).id);
   var poemFontFamily = computed(function () {
     return getPoemFontOption(poemFont.value).cssFamily;
