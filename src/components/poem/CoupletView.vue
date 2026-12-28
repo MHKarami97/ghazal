@@ -304,7 +304,7 @@ var isTouchMoving = false;
 var didLongPress = false;
 var preventNextClick = false;
 
-var QUICK_ACTIONS_HOVER_DELAY_MS = 500;
+var QUICK_ACTIONS_HOVER_DELAY_MS = 1000;
 var quickActionsHoverRevealed = ref<boolean>(false);
 var quickActionsHoverTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -676,13 +676,13 @@ function renderTokens(text: string, misraNumber: number): WordToken[] {
   display: block;
   width: max-content;
   max-width: min(18rem, 80vw);
-  padding: 0.375rem 0.625rem;
+  padding: 0.3rem 0.5rem;
   border-radius: 0.75rem;
   border: 1px solid var(--tooltip-border);
   background: var(--tooltip-bg);
   color: var(--tooltip-color);
   font-family: 'Vazirmatn', system-ui, sans-serif;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 1.5;
   text-align: center;
@@ -697,7 +697,7 @@ function renderTokens(text: string, misraNumber: number): WordToken[] {
   transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
-:global(.dark) .poem-tooltip {
+:global(html.dark .poem-tooltip) {
   --tooltip-bg: rgba(27, 30, 38, 0.97);
   --tooltip-border: rgba(74, 80, 96, 0.75);
   --tooltip-color: #f1f5f9;
@@ -720,6 +720,7 @@ function renderTokens(text: string, misraNumber: number): WordToken[] {
   .poem-tooltip-host:hover > .poem-tooltip {
     opacity: 1;
     transform: translateX(-50%) translateY(0) scale(1);
+    transition-delay: 1s, 1s;
   }
 }
 
