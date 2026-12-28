@@ -36,6 +36,16 @@
             <ChevronDown v-if="isDevicesCollapsed && !selectedTag" class="w-3.5 h-3.5" />
             <ChevronUp v-else class="w-3.5 h-3.5" />
           </button>
+          <button
+            v-if="showCollapseButton"
+            type="button"
+            @click="$emit('collapse')"
+            title="کوچک کردن پنل تحلیل"
+            aria-label="کوچک کردن پنل تحلیل"
+            class="p-1 rounded-lg border border-ink-200 dark:border-paper-border bg-paper-warm/50 dark:bg-paper-dark text-ink-600 dark:text-ink-300 hover:text-brand-600 transition-colors"
+          >
+            <ChevronsLeft class="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 
@@ -387,7 +397,8 @@ import {
   Users,
   BarChart2,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  ChevronsLeft
 } from 'lucide-vue-next';
 
 var appStore = useAppStore();
@@ -419,9 +430,10 @@ var props = defineProps<{
   poem?: GanjoorPoem | null;
   poemTags?: GanjoorLiteraryTag[];
   selectedTag?: GanjoorLiteraryTag | null;
+  showCollapseButton?: boolean;
 }>();
 
-defineEmits(['select-tag', 'clear-selection', 'jump-couplet']);
+defineEmits(['select-tag', 'clear-selection', 'jump-couplet', 'collapse']);
 
 var literaryStore = useLiteraryStore();
 

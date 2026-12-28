@@ -515,6 +515,51 @@
                 </button>
               </div>
             </div>
+
+            <div class="p-3 rounded-2xl bg-paper-warm/50 dark:bg-paper-dark/60 border border-ink-200/60 dark:border-paper-border space-y-2">
+              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-ink-200/50 dark:border-paper-border">
+                <span class="font-bold text-[11px] text-ink-700 dark:text-ink-300">سایدبارها در صفحات بزرگ</span>
+                <div class="flex items-center gap-1.5 text-[10px]">
+                  <button
+                    type="button"
+                    @click="appStore.setAllSectionsCollapsed(false, 'layout')"
+                    class="text-brand-600 dark:text-brand-400 hover:underline font-bold"
+                  >
+                    باز همه
+                  </button>
+                  <span class="text-ink-300">·</span>
+                  <button
+                    type="button"
+                    @click="appStore.setAllSectionsCollapsed(true, 'layout')"
+                    class="text-ink-500 hover:text-ink-800 dark:hover:text-ink-200 hover:underline font-bold"
+                  >
+                    بسته همه
+                  </button>
+                </div>
+              </div>
+
+              <div
+                v-for="sec in layoutCollapsibleSections"
+                :key="sec.key"
+                class="flex items-center justify-between gap-2 py-1"
+              >
+                <span class="text-ink-800 dark:text-ink-200 font-medium truncate">
+                  {{ sec.label }}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  :aria-checked="!appStore.isSectionCollapsed(sec.key)"
+                  @click="appStore.toggleSectionCollapsed(sec.key)"
+                  class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all shrink-0 border"
+                  :class="!appStore.isSectionCollapsed(sec.key)
+                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
+                    : 'bg-paper-light dark:bg-paper-surface border-ink-200 dark:border-paper-border text-ink-600 dark:text-ink-300'"
+                >
+                  {{ appStore.isSectionCollapsed(sec.key) ? 'بسته' : 'باز ✓' }}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1013,6 +1058,10 @@ var poemCollapsibleSections = COLLAPSIBLE_SECTIONS_META.filter(function (item) {
 
 var panelCollapsibleSections = COLLAPSIBLE_SECTIONS_META.filter(function (item) {
   return item.group === 'panel';
+});
+
+var layoutCollapsibleSections = COLLAPSIBLE_SECTIONS_META.filter(function (item) {
+  return item.group === 'layout';
 });
 
 var profileNameInput = ref<string>(appStore.userName);

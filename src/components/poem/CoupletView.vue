@@ -11,6 +11,8 @@
           : 'hover:bg-ink-100/60 dark:hover:bg-paper-surface/50'
     ]"
     @click="onCoupletClick"
+    @mouseenter="onCoupletMouseEnter"
+    @mouseleave="onCoupletMouseLeave"
     @touchstart.passive="onTouchStart"
     @touchmove.passive="onTouchMove"
     @touchend.passive="onTouchEnd"
@@ -23,11 +25,13 @@
       :class="[
         isSelected || (highlightMode !== 'none' && isPlayingCouplet)
           ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto ring-1 ring-brand-500/20'
-          : 'opacity-0 scale-95 translate-y-1 pointer-events-none md:group-hover:opacity-100 md:group-hover:scale-100 md:group-hover:translate-y-0 md:group-hover:pointer-events-auto'
+          : quickActionsHoverRevealed
+            ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 scale-95 translate-y-1 pointer-events-none'
       ]"
     >
       <!-- دکمه پخش صوت از این بیت -->
-      <div v-if="hasAudioSync" class="relative group/btn flex items-center">
+      <div v-if="hasAudioSync" class="poem-tooltip-host flex items-center">
         <button
           type="button"
           @click.stop="$emit('play-from-couplet', coupletIndex)"
@@ -35,21 +39,20 @@
           :class="isPlayingCouplet
             ? 'text-brand-700 dark:text-brand-300 font-bold bg-brand-500/20 dark:bg-brand-500/25 ring-1 ring-brand-500/30'
             : 'text-ink-600 dark:text-ink-300 hover:text-brand-700 dark:hover:text-brand-300 hover:bg-brand-500/10 dark:hover:bg-brand-500/15'"
-          :title="isPlayingCouplet ? 'در حال پخش این بیت' : 'پخش صوت از این بیت'"
           :aria-label="isPlayingCouplet ? 'در حال پخش این بیت' : 'پخش صوت از این بیت'"
         >
           <Volume2 class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" :class="{ 'animate-pulse text-brand-600': isPlayingCouplet }" />
           <span class="hidden sm:inline text-[11px] font-medium leading-none">{{ isPlayingCouplet ? 'در حال پخش' : 'پخش' }}</span>
         </button>
-        <span class="sm:hidden pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-ink-900/90 dark:bg-paper-dark text-white dark:text-ink-100 text-[10px] font-medium shadow-md opacity-0 group-hover/btn:opacity-100 group-focus-within/btn:opacity-100 transition-opacity z-30">
-          {{ isPlayingCouplet ? 'در حال پخش' : 'پخش از این بیت' }}
+        <span class="poem-tooltip" role="tooltip">
+          {{ isPlayingCouplet ? 'در حال پخش این بیت' : 'پخش صوت از این بیت' }}
         </span>
       </div>
 
       <div v-if="hasAudioSync" class="w-px h-4 bg-ink-200/80 dark:bg-paper-border mx-0.5 shrink-0"></div>
 
       <!-- دکمه نشانک‌گذاری بیت -->
-      <div class="relative group/btn flex items-center">
+      <div class="poem-tooltip-host flex items-center">
         <button
           type="button"
           @click.stop="$emit('toggle-bookmark', coupletIndex)"
@@ -57,19 +60,18 @@
           :class="isBookmarked
             ? 'text-brand-700 dark:text-brand-300 font-semibold bg-brand-500/20 dark:bg-brand-500/25 ring-1 ring-brand-500/30'
             : 'text-ink-600 dark:text-ink-300 hover:text-brand-700 dark:hover:text-brand-300 hover:bg-brand-500/10 dark:hover:bg-brand-500/15'"
-          :title="isBookmarked ? 'حذف از نشانک‌ها' : 'نشانک‌گذاری بیت'"
           :aria-label="isBookmarked ? 'حذف از نشانک‌ها' : 'نشانک‌گذاری بیت'"
         >
           <Bookmark class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" :class="{ 'fill-current': isBookmarked }" />
           <span class="hidden sm:inline text-[11px] font-medium leading-none">{{ isBookmarked ? 'نشان‌شده' : 'نشانک' }}</span>
         </button>
-        <span class="sm:hidden pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-ink-900/90 dark:bg-paper-dark text-white dark:text-ink-100 text-[10px] font-medium shadow-md opacity-0 group-hover/btn:opacity-100 group-focus-within/btn:opacity-100 transition-opacity z-30">
-          {{ isBookmarked ? 'حذف نشانک' : 'نشانک‌گذاری' }}
+        <span class="poem-tooltip" role="tooltip">
+          {{ isBookmarked ? 'حذف از نشانک‌ها' : 'نشانک‌گذاری بیت' }}
         </span>
       </div>
 
       <!-- دکمه جعبه حفظ بیت -->
-      <div class="relative group/btn flex items-center">
+      <div class="poem-tooltip-host flex items-center">
         <button
           type="button"
           @click.stop="$emit('add-to-memorize', coupletIndex)"
@@ -77,66 +79,56 @@
           :class="isMemorized
             ? 'text-brand-700 dark:text-brand-300 font-semibold bg-brand-500/20 dark:bg-brand-500/25 ring-1 ring-brand-500/30'
             : 'text-ink-600 dark:text-ink-300 hover:text-brand-700 dark:hover:text-brand-300 hover:bg-brand-500/10 dark:hover:bg-brand-500/15'"
-          :title="isMemorized ? 'حذف از جعبه حفظ' : 'افزودن این بیت به جعبه حفظ'"
           :aria-label="isMemorized ? 'حذف از جعبه حفظ' : 'افزودن این بیت به جعبه حفظ'"
         >
           <Brain class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
           <span class="hidden sm:inline text-[11px] font-medium leading-none">{{ isMemorized ? 'در حفظ' : 'حفظ' }}</span>
         </button>
-        <span class="sm:hidden pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-ink-900/90 dark:bg-paper-dark text-white dark:text-ink-100 text-[10px] font-medium shadow-md opacity-0 group-hover/btn:opacity-100 group-focus-within/btn:opacity-100 transition-opacity z-30">
-          {{ isMemorized ? 'حذف از حفظ' : 'افزودن به حفظ' }}
+        <span class="poem-tooltip" role="tooltip">
+          {{ isMemorized ? 'حذف از جعبه حفظ' : 'افزودن این بیت به جعبه حفظ' }}
         </span>
       </div>
 
       <!-- دکمه تمرین مرحله‌ای حفظ -->
-      <div class="relative group/btn flex items-center">
+      <div class="poem-tooltip-host flex items-center">
         <button
           type="button"
           @click.stop="$emit('step-memorize', coupletIndex)"
           class="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-ink-600 dark:text-ink-300 hover:text-brand-700 dark:hover:text-brand-300 hover:bg-brand-500/10 dark:hover:bg-brand-500/15 transition-all duration-150 active:scale-95"
-          title="تمرین و حفظ مرحله‌ای این بیت"
           aria-label="تمرین و حفظ مرحله‌ای این بیت"
         >
           <Sparkles class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
           <span class="hidden sm:inline text-[11px] font-medium leading-none">تمرین</span>
         </button>
-        <span class="sm:hidden pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-ink-900/90 dark:bg-paper-dark text-white dark:text-ink-100 text-[10px] font-medium shadow-md opacity-0 group-hover/btn:opacity-100 group-focus-within/btn:opacity-100 transition-opacity z-30">
-          تمرین حفظ بیت
-        </span>
+        <span class="poem-tooltip" role="tooltip">تمرین و حفظ مرحله‌ای این بیت</span>
       </div>
 
       <!-- دکمه افزودن به مجموعه‌های شخصی -->
-      <div class="relative group/btn flex items-center">
+      <div class="poem-tooltip-host flex items-center">
         <button
           type="button"
           @click.stop="$emit('add-to-collection', coupletIndex)"
           class="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-ink-600 dark:text-ink-300 hover:text-brand-700 dark:hover:text-brand-300 hover:bg-brand-500/10 dark:hover:bg-brand-500/15 transition-all duration-150 active:scale-95"
-          title="افزودن این بیت به مجموعه‌ها"
           aria-label="افزودن این بیت به مجموعه‌ها"
         >
           <FolderPlus class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
           <span class="hidden sm:inline text-[11px] font-medium leading-none">مجموعه</span>
         </button>
-        <span class="sm:hidden pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-ink-900/90 dark:bg-paper-dark text-white dark:text-ink-100 text-[10px] font-medium shadow-md opacity-0 group-hover/btn:opacity-100 group-focus-within/btn:opacity-100 transition-opacity z-30">
-          افزودن به مجموعه
-        </span>
+        <span class="poem-tooltip" role="tooltip">افزودن این بیت به مجموعه‌ها</span>
       </div>
 
       <!-- دکمه اشتراک‌گذاری کارت تصویر بیت -->
-      <div class="relative group/btn flex items-center">
+      <div class="poem-tooltip-host flex items-center">
         <button
           type="button"
           @click.stop="$emit('share-card', coupletIndex)"
           class="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-ink-600 dark:text-ink-300 hover:text-brand-700 dark:hover:text-brand-300 hover:bg-brand-500/10 dark:hover:bg-brand-500/15 transition-all duration-150 active:scale-95"
-          title="اشتراک‌گذاری و خروجی کارت تصویر"
           aria-label="اشتراک‌گذاری و خروجی کارت تصویر"
         >
           <Share2 class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
           <span class="hidden sm:inline text-[11px] font-medium leading-none">اشتراک</span>
         </button>
-        <span class="sm:hidden pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-ink-900/90 dark:bg-paper-dark text-white dark:text-ink-100 text-[10px] font-medium shadow-md opacity-0 group-hover/btn:opacity-100 group-focus-within/btn:opacity-100 transition-opacity z-30">
-          اشتراک کارت تصویر
-        </span>
+        <span class="poem-tooltip" role="tooltip">اشتراک‌گذاری و خروجی کارت تصویر</span>
       </div>
     </div>
 
@@ -194,10 +186,9 @@
                 :title="`آرایه ادبی (کد ${token.tag.DeviceId})`"
               >{{ token.word }}</span><span
                 v-else-if="wordClickEnabled && cleanWord(token.word)"
-                class="cursor-pointer hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-500/10 rounded transition-colors"
+                class="poem-tooltip-host cursor-pointer hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-500/10 rounded transition-colors"
                 @click.stop="$emit('select-word', cleanWord(token.word))"
-                title="مشاهده معنی و جست‌وجوی واژه"
-              >{{ token.word }}</span><span v-else>{{ token.word }}</span>
+              >{{ token.word }}<span class="poem-tooltip" role="tooltip">مشاهده معنی و جست‌وجوی واژه</span></span><span v-else>{{ token.word }}</span>
             </span>{{ token.trailingSpace }}
           </template>
         </span>
@@ -225,10 +216,9 @@
                 :title="`آرایه ادبی (کد ${token.tag.DeviceId})`"
               >{{ token.word }}</span><span
                 v-else-if="wordClickEnabled && cleanWord(token.word)"
-                class="cursor-pointer hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-500/10 rounded transition-colors"
+                class="poem-tooltip-host cursor-pointer hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-500/10 rounded transition-colors"
                 @click.stop="$emit('select-word', cleanWord(token.word))"
-                title="مشاهده معنی و جست‌وجوی واژه"
-              >{{ token.word }}</span><span v-else>{{ token.word }}</span>
+              >{{ token.word }}<span class="poem-tooltip" role="tooltip">مشاهده معنی و جست‌وجوی واژه</span></span><span v-else>{{ token.word }}</span>
             </span>{{ token.trailingSpace }}
           </template>
         </span>
@@ -313,6 +303,46 @@ var touchStartY = 0;
 var isTouchMoving = false;
 var didLongPress = false;
 var preventNextClick = false;
+
+var QUICK_ACTIONS_HOVER_DELAY_MS = 500;
+var quickActionsHoverRevealed = ref<boolean>(false);
+var quickActionsHoverTimer: ReturnType<typeof setTimeout> | null = null;
+
+function clearQuickActionsHoverTimer() {
+  if (quickActionsHoverTimer !== null) {
+    clearTimeout(quickActionsHoverTimer);
+    quickActionsHoverTimer = null;
+  }
+}
+
+function onCoupletMouseEnter(e: MouseEvent) {
+  if (!props.showQuickActions) return;
+  var pointerType = (e as MouseEvent & { pointerType?: string }).pointerType;
+  if (pointerType === 'touch') return;
+  if (typeof window !== 'undefined' && !window.matchMedia('(min-width: 768px)').matches) return;
+  clearQuickActionsHoverTimer();
+  quickActionsHoverTimer = setTimeout(function () {
+    quickActionsHoverTimer = null;
+    quickActionsHoverRevealed.value = true;
+  }, QUICK_ACTIONS_HOVER_DELAY_MS);
+}
+
+function onCoupletMouseLeave() {
+  clearQuickActionsHoverTimer();
+  quickActionsHoverRevealed.value = false;
+}
+
+watch(
+  function () {
+    return props.showQuickActions;
+  },
+  function (enabled) {
+    if (!enabled) {
+      clearQuickActionsHoverTimer();
+      quickActionsHoverRevealed.value = false;
+    }
+  }
+);
 
 function onTouchStart(e: TouchEvent) {
   if (!props.showQuickActions) return;
@@ -490,6 +520,7 @@ onMounted(function () {
 
 onBeforeUnmount(function () {
   clearTimeout(longPressTimer);
+  clearQuickActionsHoverTimer();
   if (resizeObserver) {
     resizeObserver.disconnect();
     resizeObserver = null;
@@ -628,3 +659,72 @@ function renderTokens(text: string, misraNumber: number): WordToken[] {
   return tokens;
 }
 </script>
+
+<style scoped>
+.poem-tooltip-host {
+  position: relative;
+}
+
+.poem-tooltip {
+  --tooltip-bg: rgba(253, 251, 247, 0.97);
+  --tooltip-border: rgba(184, 124, 44, 0.28);
+  --tooltip-color: #334155;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  z-index: 60;
+  display: block;
+  width: max-content;
+  max-width: min(18rem, 80vw);
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--tooltip-border);
+  background: var(--tooltip-bg);
+  color: var(--tooltip-color);
+  font-family: 'Vazirmatn', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+  direction: rtl;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.14), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(4px) scale(0.96);
+  transform-origin: bottom center;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+:global(.dark) .poem-tooltip {
+  --tooltip-bg: rgba(27, 30, 38, 0.97);
+  --tooltip-border: rgba(74, 80, 96, 0.75);
+  --tooltip-color: #f1f5f9;
+}
+
+.poem-tooltip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 8px;
+  height: 8px;
+  background: var(--tooltip-bg);
+  border-right: 1px solid var(--tooltip-border);
+  border-bottom: 1px solid var(--tooltip-border);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .poem-tooltip-host:hover > .poem-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+.poem-tooltip-host > :focus-visible + .poem-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+</style>

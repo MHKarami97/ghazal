@@ -15,12 +15,14 @@ export type PoemCollapsibleSectionKey =
   | 'songs'
   | 'literaryDevices'
   | 'peopleLocations'
-  | 'rhymeStyleStats';
+  | 'rhymeStyleStats'
+  | 'mainSidebar'
+  | 'literarySidebar';
 
 export interface CollapsibleSectionMeta {
   key: PoemCollapsibleSectionKey;
   label: string;
-  group: 'poem' | 'panel';
+  group: 'poem' | 'panel' | 'layout';
 }
 
 export var COLLAPSIBLE_SECTIONS_META: CollapsibleSectionMeta[] = [
@@ -34,7 +36,9 @@ export var COLLAPSIBLE_SECTIONS_META: CollapsibleSectionMeta[] = [
   { key: 'songs', label: 'ترانه‌ها و آثار موسیقایی مرتبط', group: 'poem' },
   { key: 'literaryDevices', label: 'تحلیل و آرایه‌های ادبی', group: 'panel' },
   { key: 'peopleLocations', label: 'اشخاص و مکان‌های جغرافیایی شعر', group: 'panel' },
-  { key: 'rhymeStyleStats', label: 'آمار تکمیلی قافیه، ردیف و سبک شعر', group: 'panel' }
+  { key: 'rhymeStyleStats', label: 'آمار تکمیلی قافیه، ردیف و سبک شعر', group: 'panel' },
+  { key: 'mainSidebar', label: 'منوی اصلی سمت راست', group: 'layout' },
+  { key: 'literarySidebar', label: 'پنل تحلیل و آرایه‌های ادبی (سمت چپ)', group: 'layout' }
 ];
 
 var COLLAPSED_SECTIONS_KEY = 'ghazal-collapsed-sections';
@@ -51,7 +55,9 @@ function loadCollapsedSections(): Record<PoemCollapsibleSectionKey, boolean> {
     songs: false,
     literaryDevices: false,
     peopleLocations: false,
-    rhymeStyleStats: false
+    rhymeStyleStats: false,
+    mainSidebar: false,
+    literarySidebar: false
   };
 
   try {
@@ -117,7 +123,7 @@ export const useAppStore = defineStore('app', () => {
     setSectionCollapsed(key, !isSectionCollapsed(key));
   }
 
-  function setAllSectionsCollapsed(collapsed: boolean, group?: 'poem' | 'panel') {
+  function setAllSectionsCollapsed(collapsed: boolean, group?: 'poem' | 'panel' | 'layout') {
     var next = { ...collapsedSections.value };
     for (var i = 0; i < COLLAPSIBLE_SECTIONS_META.length; i++) {
       var item = COLLAPSIBLE_SECTIONS_META[i];
@@ -195,6 +201,7 @@ export const useAppStore = defineStore('app', () => {
   watch(showCoupletQuickActions, function (val) {
     localStorage.setItem('ghazal-show-couplet-actions', String(val));
   });
+
 
   watch(showLiteraryTags, function (val) {
     localStorage.setItem('ghazal-show-literary', String(val));

@@ -6,7 +6,8 @@
       <div class="flex flex-col lg:flex-row gap-5 lg:gap-6">
         <!-- ستون اصلی خواندن شعر -->
         <main
-          class="flex-1 max-w-4xl mx-auto w-full min-w-0 relative"
+          class="flex-1 w-full min-w-0 relative transition-all duration-300"
+          :class="isLiterarySidebarCollapsed ? 'max-w-none' : 'max-w-4xl mx-auto'"
           @touchstart.passive="onPoemTouchStart"
           @touchmove.passive="onPoemTouchMove"
           @touchend.passive="onPoemTouchEnd"
@@ -435,16 +436,34 @@
         <!-- پنل جانبی آموزش و آرایه‌ها در دسکتاپ (تنها در صورت نبودن در حالت مطالعه) -->
         <aside
           v-if="!appStore.readingMode"
-          class="hidden lg:block w-80 sticky top-20 h-[calc(100vh-6rem)] rounded-2xl overflow-hidden shadow-soft border border-ink-200/80 dark:border-paper-border"
+          class="hidden lg:flex flex-col sticky top-20 h-[calc(100vh-6rem)] rounded-2xl overflow-hidden shadow-soft border border-ink-200/80 dark:border-paper-border transition-all duration-300 shrink-0"
+          :class="isLiterarySidebarCollapsed ? 'w-12' : 'w-80'"
         >
-          <LiteraryPanel
-            :poem="readingStore.currentPoem"
-            :poem-tags="readingStore.currentPoem.LiteraryTags"
-            :selected-tag="readingStore.selectedLiteraryTag"
-            @select-tag="onSelectTag"
-            @clear-selection="readingStore.selectLiteraryTag(null)"
-            @jump-couplet="onJumpToCouplet"
-          />
+          <template v-if="isLiterarySidebarCollapsed">
+            <button
+              type="button"
+              @click="appStore.setSectionCollapsed('literarySidebar', false)"
+              class="h-full w-full flex flex-col items-center justify-center gap-2 bg-paper-light dark:bg-paper-dark text-ink-600 dark:text-ink-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-500/5 transition-colors"
+              title="باز کردن پنل تحلیل و آرایه‌های ادبی"
+              aria-label="باز کردن پنل تحلیل و آرایه‌های ادبی"
+            >
+              <Sparkles class="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
+              <span class="text-[11px] font-bold leading-none">تحلیل</span>
+              <ChevronsRight class="w-3.5 h-3.5 shrink-0" />
+            </button>
+          </template>
+          <template v-else>
+            <LiteraryPanel
+              :poem="readingStore.currentPoem"
+              :poem-tags="readingStore.currentPoem.LiteraryTags"
+              :selected-tag="readingStore.selectedLiteraryTag"
+              :show-collapse-button="true"
+              @select-tag="onSelectTag"
+              @clear-selection="readingStore.selectLiteraryTag(null)"
+              @jump-couplet="onJumpToCouplet"
+              @collapse="appStore.setSectionCollapsed('literarySidebar', true)"
+            />
+          </template>
         </aside>
       </div>
 
@@ -596,7 +615,9 @@ import {
   BookOpen,
   Share2,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Sparkles,
+  ChevronsRight
 } from 'lucide-vue-next';
 
 var route = useRoute();
@@ -650,6 +671,10 @@ var isSummaryCollapsed = computed(function () {
 
 var isSimilarCollapsed = computed(function () {
   return appStore.isSectionCollapsed('similarPoems');
+});
+
+var isLiterarySidebarCollapsed = computed(function () {
+  return appStore.isSectionCollapsed('literarySidebar');
 });
 
 // منطق کشیدن انگشت چپ و راست برای پیمایش شعر قبلی / بعدی در موبایل
