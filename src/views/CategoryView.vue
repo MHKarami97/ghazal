@@ -70,6 +70,8 @@ import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { loadCategoryData } from '../services/CategoryRepository';
 import { useDataStore } from '../stores/dataStore';
+import { categorySeo } from '../seo/builders.js';
+import { applySeo } from '../utils/seo';
 import { toPersianDigits } from '../utils/persianNormalizer';
 import LoadingState from '../components/common/LoadingState.vue';
 import type { GanjoorCategory } from '../types/ganjoor';
@@ -99,11 +101,20 @@ async function loadCategory() {
   isLoading.value = true;
   try {
     category.value = await loadCategoryData(poetSlug.value, catPath.value);
+    if (category.value) {
+      applySeo(categorySeo(category.value, findPoet(), poetSlug.value, catPath.value));
+    }
   } catch (err) {
     console.error('Error loading category:', err);
   } finally {
     isLoading.value = false;
   }
+}
+
+function findPoet() {
+  return dataStore.poets.find(function (p) {
+    return p.FullUrl === '/' + poetSlug.value;
+  }) || null;
 }
 
 var isDownloading = computed(function () {

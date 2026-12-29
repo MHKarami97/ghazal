@@ -146,6 +146,8 @@ import { useRoute } from 'vue-router';
 import { useLiteraryStore } from '../stores/literaryStore';
 import { toPersianDigits } from '../utils/persianNormalizer';
 import { formatRelatedPersonRole } from '../utils/kinshipFormatter';
+import { personSeo } from '../seo/builders.js';
+import { applySeo } from '../utils/seo';
 import type { GanjoorPerson, GanjoorPersonRelation } from '../types/ganjoor';
 import LoadingState from '../components/common/LoadingState.vue';
 
@@ -167,6 +169,7 @@ async function loadPerson() {
   isLoading.value = true;
   await literaryStore.loadBaseMeta();
   person.value = literaryStore.getPersonById(personId.value) || null;
+  if (person.value) applySeo(personSeo(person.value, personId.value));
   isLoading.value = false;
 }
 

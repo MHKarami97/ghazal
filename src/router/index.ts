@@ -228,9 +228,14 @@ function setMeta(selector: string, attr: 'name' | 'property', key: string, conte
 
 router.afterEach((to) => {
   if (typeof document === 'undefined') return;
+  // Poet and category pages own their <head> (build-time prerender + their views),
+  // so the generic per-route meta must not overwrite the page-specific values.
+  if (to.name === 'PoetDetail' || to.name === 'Category' || to.name === 'PersonDetail') return;
   const title = (to.meta.title as string | undefined) || DEFAULT_TITLE;
   const description = (to.meta.description as string | undefined) || DEFAULT_DESCRIPTION;
-  const canonicalUrl = `${SITE_URL}${to.path === '/' ? '/' : to.path}`;
+  // GitHub Pages resolves directory routes to a trailing slash (301 from the bare
+  // path), so the canonical points at the URL that actually returns 200.
+  const canonicalUrl = `${SITE_URL}${to.path === '/' ? '/' : to.path.replace(/\/+$/, '') + '/'}`;
 
   document.title = title;
   setMeta('meta[name="description"]', 'name', 'description', description);

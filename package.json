@@ -6,7 +6,7 @@
   "description": "غزل - وب‌اپلیکیشن جامع و پیشرفته شعر فارسی، آموزش ادبی و حفظ اشعار",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/generate-prerender.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

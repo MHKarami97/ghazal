@@ -188,6 +188,8 @@ import { loadCategoryData } from '../services/CategoryRepository';
 import { db } from '../db/GhazalDB';
 import { useDataStore } from '../stores/dataStore';
 import { poetAnalytics, type PoetStatsResult } from '../services/PoetAnalyticsService';
+import { poetSeo } from '../seo/builders.js';
+import { applySeo } from '../utils/seo';
 import { toPersianDigits } from '../utils/persianNormalizer';
 import LoadingState from '../components/common/LoadingState.vue';
 import type { GanjoorPoet, GanjoorCategory } from '../types/ganjoor';
@@ -229,6 +231,10 @@ async function loadData() {
     }
 
     category.value = await loadCategoryData(poetSlug.value);
+
+    if (poet.value) {
+      applySeo(poetSeo(poet.value, poetSlug.value));
+    }
   } catch (e) {
     console.error('Error loading poet details:', e);
   } finally {

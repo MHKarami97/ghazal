@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Fallback for `vite dev`. The deployed sitemap (with poets and categories) is generated into dist/ at build time by scripts/generate-prerender.mjs. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ghazal.mhkarami97.ir/</loc>
