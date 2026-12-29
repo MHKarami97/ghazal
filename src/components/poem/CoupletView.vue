@@ -716,6 +716,14 @@ function renderTokens(text: string, misraNumber: number): WordToken[] {
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
+/* Tooltips are hover-only; on touch devices they would still occupy layout and
+   push the document wider than the viewport, causing horizontal scroll. */
+@media (hover: none), (pointer: coarse) {
+  .poem-tooltip {
+    display: none;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .poem-tooltip-host:hover > .poem-tooltip {
     opacity: 1;
